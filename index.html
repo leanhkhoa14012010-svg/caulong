@@ -1522,7 +1522,10 @@
       state.isPlaying = false;
       updatePlayButtonUI();
 
-      videoEl.src = url;
+      videoEl.onerror = () => {
+        showToast('Trình duyệt không đọc được định dạng/codec video này. Hãy thử chuyển sang MP4 (H.264).', 'warn');
+      };
+
       videoEl.onloadedmetadata = () => {
         state.duration = videoEl.duration || 15;
         state.currentTime = 0;
@@ -1531,8 +1534,13 @@
         durationLabel.textContent = formatTime(state.duration);
         document.getElementById('modeBadgeLabel').textContent = `FILE: ${file.name.slice(0, 24)}`;
         setWorkflowMode('calibrate');
+        renderFrame();
         showToast('Đã tải video! Hãy kéo 4 góc sân ở Bước 1 trước khi chấm điểm.', 'success');
       };
+
+      videoEl.src = url;
+      videoEl.load();
+      e.target.value = '';
     });
 
     let mediaRecorder = null;
