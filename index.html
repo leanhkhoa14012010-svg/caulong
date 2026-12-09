@@ -3,386 +3,342 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Badminton VAR & Telemetry HUD Studio</title>
+  <title>Badminton VAR & Telemetry HUD Studio — Singles (2P) & Doubles (4P)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Be Vietnam Pro"', 'Inter', 'sans-serif'],
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
-            hud: ['"Be Vietnam Pro"', 'Inter', 'sans-serif'],
           },
           colors: {
-            cyber: {
-              bg: '#060b19',
-              panel: '#0b1224',
-              card: '#111b33',
-              border: '#1e2d4d',
+            obsidian: {
+              950: '#04060d',
+              900: '#080d1a',
+              800: '#0f172a',
             }
           }
         }
       }
-    }
+    };
   </script>
   <style>
+    * { box-sizing: border-box; }
     body {
-      background-color: #060b19;
-      color: #f1f5f9;
-      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      overflow-x: hidden;
+      background-color: #04060d;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.07), transparent 36%),
+        radial-gradient(circle at 85% 90%, rgba(255, 170, 0, 0.06), transparent 36%);
+      color: #f8fafc;
+      font-family: 'Be Vietnam Pro', sans-serif;
     }
-    .canvas-container {
-      background: radial-gradient(circle at center, #0e1a33 0%, #050914 100%);
+    /* Custom subtle range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
+    input[type="range"]::-webkit-slider-runnable-track {
       height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
     }
-    ::-webkit-scrollbar-track {
-      background: #060b19;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e2d4d;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #00f0ff;
+      border: 2px solid #04060d;
+      margin-top: -5px;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-cyber-bg text-slate-100">
-  <!-- Top Header -->
-  <header class="bg-cyber-panel border-b border-cyber-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <h1 class="font-sans font-extrabold text-lg sm:text-xl tracking-tight text-white">Badminton VAR Studio</h1>
-          <span class="px-2.5 py-0.5 text-xs font-mono font-bold tracking-wide rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">HUD v2.4</span>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation & Action Toolbar -->
+  <header class="w-full border-b border-white/10 bg-obsidian-900/80 backdrop-blur-xl sticky top-0 z-40">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-[0_0_20px_rgba(0,240,255,0.4)]">
+          <svg class="w-5 h-5 text-obsidian-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
         </div>
-        <p class="text-xs sm:text-[13px] text-slate-300 hidden sm:block mt-0.5">Phân tích tốc độ cầu, quỹ đạo Bézier & bản đồ chiến thuật 2D đa góc quay</p>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">BADMINTON VAR STUDIO</h1>
+            <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">AI 2P / 4P</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Phân tích quỹ đạo cầu, tốc độ Smash & đội hình chiến thuật Đánh Đôi</p>
+        </div>
       </div>
-    </div>
 
-    <!-- Top Quick Actions -->
-    <div class="flex flex-wrap items-center gap-2.5">
-      <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-cyber-card hover:bg-slate-800 border border-cyber-border text-xs sm:text-[13px] font-semibold text-slate-100 flex items-center gap-2 transition">
-        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-        <span>Tải Video Lên</span>
-        <input type="file" id="videoInput" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden" />
-      </label>
+      <!-- Right Controls Group -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Match Format Selector (Auto / Singles 2P / Doubles 4P) -->
+        <div class="inline-flex items-center bg-white/[0.04] border border-white/10 rounded-xl p-1 gap-0.5" id="matchFormatGroup">
+          <button data-format="auto" class="format-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">Tự động</button>
+          <button data-format="singles" class="format-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">Đơn (2P)</button>
+          <button data-format="doubles" class="format-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">Đôi (4P)</button>
+        </div>
 
-      <button id="btnDemoMode" class="px-3.5 py-2 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-xs sm:text-[13px] font-semibold text-purple-200 flex items-center gap-2 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>Chế Độ Demo Sẵn Có</span>
-      </button>
+        <!-- Demo Scenario Selector -->
+        <div class="relative inline-flex items-center">
+          <select id="demoScenarioSelect" class="appearance-none bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-xl pl-3 pr-8 py-2 text-xs sm:text-[13px] font-medium text-slate-200 focus:outline-none focus:border-cyan-400/50 transition cursor-pointer">
+            <option value="doubles_smash" class="bg-obsidian-900">Mẫu Đánh Đôi (4P): Tấn công luân phiên</option>
+            <option value="doubles_defense" class="bg-obsidian-900">Mẫu Đánh Đôi (4P): Phòng thủ dàn ngang phản tạt</option>
+            <option value="doubles_diagonal" class="bg-obsidian-900">Mẫu Đánh Đôi (4P): Góc quay chéo 45°</option>
+            <option value="smash_rally" class="bg-obsidian-900">Mẫu Đánh Đơn (2P): Đôi công Smash</option>
+            <option value="net_deception" class="bg-obsidian-900">Mẫu Đánh Đơn (2P): Bỏ nhỏ & Phông cầu</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </div>
 
-      <button id="btnExportVideo" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs sm:text-[13px] flex items-center gap-2 shadow-[0_0_15px_rgba(0,240,255,0.3)] transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-        <span id="exportBtnText">Xuất Video HUD (.webm)</span>
-      </button>
+        <!-- Compact HUD Label Popover Trigger -->
+        <div class="relative">
+          <button id="btnHudSettings" class="px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs sm:text-[13px] font-medium text-slate-200 flex items-center gap-1.5 transition" title="Đổi tên VĐV & Nhãn VAR">
+            <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            <span class="hidden md:inline">Tên VĐV</span>
+          </button>
+
+          <!-- Popover Panel -->
+          <div id="hudSettingsPopover" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-obsidian-900/95 backdrop-blur-2xl border border-white/15 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <span class="text-xs font-bold text-cyan-300 uppercase tracking-wider">Tùy chỉnh nhãn HUD</span>
+              <button id="closePopoverBtn" class="text-slate-400 hover:text-white text-xs p-1">✕</button>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">Nhãn góc phải (Watermark)</label>
+              <input type="text" id="hudTitleInput" value="VAR • @PHONGVAR.CAULONG" class="w-full bg-obsidian-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-medium text-cyan-300 mb-1">Đội A - P1 (Cyan)</label>
+                <input type="text" id="playerA1NameInput" value="PLAYER 1" class="w-full bg-obsidian-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-teal-300 mb-1">Đội A - P2 (Teal)</label>
+                <input type="text" id="playerA2NameInput" value="PLAYER 2" class="w-full bg-obsidian-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:border-teal-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-amber-300 mb-1">Đội B - P3 (Amber)</label>
+                <input type="text" id="playerB1NameInput" value="PLAYER 3" class="w-full bg-obsidian-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-rose-400 mb-1">Đội B - P4 (Coral)</label>
+                <input type="text" id="playerB2NameInput" value="PLAYER 4" class="w-full bg-obsidian-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:border-rose-400 focus:outline-none" />
+              </div>
+            </div>
+            <div class="pt-2 border-t border-white/10 space-y-2">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-[11px] text-slate-300">Đường nối chiến thuật đồng đội</span>
+                <input type="checkbox" id="toggleTacticalLinks" checked class="accent-cyan-400 w-4 h-4 cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-[11px] text-slate-300">Hiển thị khung 4 góc sân (Kéo thả)</span>
+                <input type="checkbox" id="toggleCalibrateOverlay" class="accent-cyan-400 w-4 h-4 cursor-pointer" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary CTA 1: Upload Video -->
+        <label class="px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-xs sm:text-[13px] font-semibold text-white flex items-center gap-1.5 cursor-pointer transition">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span>Tải Video</span>
+          <input type="file" id="videoUploadInput" accept="video/*" class="hidden" />
+        </label>
+
+        <!-- Primary CTA 2: Export Video -->
+        <button id="btnExportVideo" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-obsidian-950 font-bold text-xs sm:text-[13px] flex items-center gap-1.5 shadow-[0_0_20px_rgba(0,240,255,0.3)] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span id="exportBtnText">Xuất Video VAR</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Collapsible 3-Step Quick Guide Banner -->
-  <div id="guideBanner" class="bg-cyan-950/35 border-b border-cyan-500/25 px-4 py-2.5 text-[13px] leading-relaxed text-cyan-50 flex items-center justify-between gap-4">
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-1.5">
-      <span class="font-bold text-cyan-300 tracking-wide">Quy trình 3 bước:</span>
-      <span><strong class="text-white">Bước 1:</strong> Tải video trận đấu (hoặc bấm <em>Chế Độ Demo</em>) &rarr; Kéo 4 điểm góc trùng với 4 góc sân cầu lông.</span>
-      <span><strong class="text-white">Bước 2:</strong> Chuyển sang tab <em>Chấm điểm & Quỹ đạo</em>, chọn loại cú đánh (phím <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 font-mono text-xs">1-6</kbd>) và click vào vị trí vợt chạm cầu trên màn hình.</span>
-      <span><strong class="text-white">Bước 3:</strong> Bấm <em>Xuất Video HUD</em> để tải clip hoàn chỉnh.</span>
-    </div>
-    <button id="closeGuideBtn" class="text-slate-300 hover:text-white p-1.5 shrink-0" title="Ẩn hướng dẫn">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-    </button>
-  </div>
+  <!-- Main Workspace Stage -->
+  <main class="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4">
 
-  <!-- Toast Notification Container -->
-  <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- 16:9 Broadcast Canvas Viewport -->
+    <div class="relative w-full aspect-video max-h-[74vh] bg-obsidian-950 rounded-2xl overflow-hidden border border-white/15 shadow-[0_25px_70px_rgba(0,0,0,0.85)] flex items-center justify-center">
+      <video id="sourceVideo" class="hidden" playsinline muted crossorigin="anonymous"></video>
+      <canvas id="hudCanvas" class="w-full h-full object-contain block"></canvas>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0">
-    
-    <!-- Left / Center: Video + Telemetry Canvas Stage (8 cols on lg) -->
-    <section class="lg:col-span-8 xl:col-span-9 flex flex-col bg-cyber-bg border-b lg:border-b-0 lg:border-r border-cyber-border">
-      
-      <!-- Stage Mode Switcher & Playback Toolbar -->
-      <div class="bg-cyber-panel/90 border-b border-cyber-border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        <!-- Workflow Step Tabs -->
-        <div class="flex flex-wrap items-center bg-cyber-bg p-1 rounded-lg border border-cyber-border gap-1">
-          <button id="modeCalibrateBtn" class="px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition flex items-center gap-2 bg-cyan-500 text-slate-950">
-            <span class="w-5 h-5 rounded-full bg-slate-950/20 flex items-center justify-center font-mono text-xs font-bold">1</span>
-            <span>Hiệu chuẩn sân (4 góc)</span>
-          </button>
-          <button id="modeTrackBtn" class="px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition flex items-center gap-2 text-slate-200 hover:text-white">
-            <span class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center font-mono text-xs font-bold">2</span>
-            <span>Chấm điểm & Quỹ đạo</span>
-          </button>
-          <button id="modePreviewBtn" class="px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition flex items-center gap-2 text-slate-200 hover:text-white">
-            <span class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center font-mono text-xs font-bold">3</span>
-            <span>Xem trước sạch</span>
-          </button>
+      <!-- AI Vision Auto-Scan Overlay -->
+      <div id="aiScanOverlay" class="hidden absolute inset-0 bg-obsidian-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 z-30">
+        <div class="w-full max-w-md bg-obsidian-900 border border-cyan-400/30 rounded-2xl p-6 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+              <span class="text-sm font-bold text-white">AI Vision Đang Quét Video</span>
+            </div>
+            <span id="aiScanPercentText" class="font-mono text-sm font-bold text-cyan-400">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="aiScanProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-150" style="width: 0%"></div>
+          </div>
+          <p id="aiScanStepText" class="text-xs text-slate-300 font-medium">Đang nhận diện sân & phân tách 2P / 4P...</p>
         </div>
+      </div>
 
-        <!-- Playback Speed & Frame Step Controls -->
+      <!-- Recording Indicator Badge -->
+      <div id="recordingBadge" class="hidden absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-rose-600/95 text-white text-xs font-bold flex items-center gap-2 shadow-lg z-30">
+        <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+        <span>ĐANG XUẤT VIDEO VAR (WEBM)...</span>
+      </div>
+    </div>
+
+    <!-- Bottom Timeline & Telemetry Control Deck -->
+    <div class="w-full bg-obsidian-900/90 backdrop-blur-xl border border-white/10 rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-xl">
+
+      <!-- Timeline Scrubber with Shot Impact Markers -->
+      <div class="space-y-1.5">
+        <div class="relative w-full h-2">
+          <div id="timelineMarkers" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="currentTimeLabel" class="font-mono text-xs text-cyan-300 font-semibold w-16">00:00.00</span>
+          <input type="range" id="timelineSlider" min="0" max="12" step="0.01" value="0" class="flex-1" />
+          <span id="durationLabel" class="font-mono text-xs text-slate-400 font-semibold w-16 text-right">00:12.00</span>
+        </div>
+      </div>
+
+      <!-- Playback Controls & Live Telemetry Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-white/10">
+        <!-- Left Playback Buttons -->
         <div class="flex items-center gap-2">
-          <button id="btnStepBack" class="px-2.5 py-1.5 rounded-md bg-cyber-card hover:bg-slate-800 border border-cyber-border text-xs font-mono font-semibold text-slate-200" title="Lùi 1 khung hình (Mũi tên trái)">-1F</button>
-          <button id="btnPlayPause" class="px-3.5 py-1.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-[13px] font-semibold text-cyan-200 flex items-center gap-1.5 min-w-[96px] justify-center">
-            <span id="playIcon">▶ Phát</span>
+          <button id="btnStepBack" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 transition" title="Lùi 1 khung hình (←)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <button id="btnStepForward" class="px-2.5 py-1.5 rounded-md bg-cyber-card hover:bg-slate-800 border border-cyber-border text-xs font-mono font-semibold text-slate-200" title="Tiến 1 khung hình (Mũi tên phải)">+1F</button>
-          
-          <div class="h-5 w-[1px] bg-cyber-border mx-1"></div>
-          
-          <span class="text-xs text-slate-300 hidden sm:inline font-medium">Tốc độ:</span>
-          <select id="playbackRateSelect" class="bg-cyber-card border border-cyber-border rounded-md px-2.5 py-1.5 text-xs font-mono font-semibold text-cyan-200 focus:outline-none">
-            <option value="0.25">0.25x (Chậm)</option>
-            <option value="0.5" selected>0.5x (Chuẩn chấm)</option>
-            <option value="0.75">0.75x</option>
-            <option value="1">1.0x (Thực)</option>
+
+          <button id="btnPlayPause" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition">
+            <span id="playPauseIcon">⏸</span>
+            <span id="playPauseText">Tạm dừng</span>
+          </button>
+
+          <button id="btnStepForward" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 transition" title="Tiến 1 khung hình (→)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <select id="playbackRateSelect" class="bg-white/[0.05] border border-white/10 rounded-xl px-2.5 py-2 text-xs font-mono font-semibold text-slate-200 focus:outline-none cursor-pointer">
+            <option value="0.25" class="bg-obsidian-900">0.25x (VAR Slow)</option>
+            <option value="0.5" class="bg-obsidian-900">0.50x</option>
+            <option value="1" selected class="bg-obsidian-900">1.00x</option>
+            <option value="1.5" class="bg-obsidian-900">1.50x</option>
           </select>
         </div>
-      </div>
 
-      <!-- Canvas Viewport Wrapper -->
-      <div id="stageWrapper" class="relative flex-1 min-h-[340px] sm:min-h-[460px] lg:min-h-[540px] canvas-container flex items-center justify-center p-2 sm:p-4 select-none overflow-hidden">
-        <!-- Hidden source HTML5 Video element -->
-        <video id="sourceVideo" class="hidden" playsinline muted crossorigin="anonymous"></video>
-        
-        <!-- Main Interactive & Render Canvas -->
-        <canvas id="hudCanvas" class="max-w-full max-h-full rounded-xl shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-cyber-border cursor-crosshair"></canvas>
-
-        <!-- Floating Contextual Instruction Pill -->
-        <div id="canvasHintPill" class="absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-950/90 border border-cyan-500/45 text-[13px] font-medium text-cyan-100 backdrop-blur-md pointer-events-none shadow-lg flex items-center gap-2.5 max-w-[92%] text-center">
-          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
-          <span id="canvasHintText">Kéo 4 điểm tròn màu vàng/xanh vào 4 góc đường biên ngoài cùng của sân cầu lông</span>
-        </div>
-      </div>
-
-      <!-- Timeline Scrubber Bar -->
-      <div class="bg-cyber-panel border-t border-cyber-border px-4 py-3 flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px] font-mono text-slate-300 tabular-nums">
-          <div class="flex items-center gap-2">
-            <span class="text-cyan-300 font-bold text-sm" id="currentTimeLabel">00:00.00</span>
-            <span class="text-slate-500">/</span>
-            <span id="durationLabel">00:15.00</span>
+        <!-- Live Telemetry Summary Strip (Format, Formation, Speed & Movement) -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5 font-mono text-xs tabular-nums">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span class="text-slate-400">Thể thức:</span>
+            <span id="detectedFormatLabel" class="text-cyan-300 font-semibold">Đánh Đôi (4 Người)</span>
           </div>
-          <div class="flex items-center gap-3">
-            <span id="modeBadgeLabel" class="text-amber-300 font-semibold text-xs">NGUỒN: SÂN DEMO MÔ PHỎNG</span>
-            <button id="btnResetRallyTime" class="font-sans text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition" title="Đặt mốc 0.0s cho đồng hồ Rally tại vị trí hiện tại">Đặt mốc 0s Rally</button>
+          <div id="doublesFormationSummary" class="flex items-center gap-1.5">
+            <span class="text-slate-400">Đội hình:</span>
+            <span id="summaryFormationText" class="text-teal-300 font-semibold">A: Công • B: Thủ</span>
           </div>
-        </div>
-        
-        <!-- Custom Timeline with Shot Markers -->
-        <div class="relative w-full h-6 flex items-center">
-          <input type="range" id="timelineSlider" min="0" max="15" step="0.01" value="0" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400 z-10" />
-          <div id="timelineMarkers" class="absolute inset-x-0 top-0 h-2 pointer-events-none"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Right Sidebar: Controls, Telemetry Tagging & Shot Log (4 cols on lg) -->
-    <aside class="lg:col-span-4 xl:col-span-3 bg-cyber-panel flex flex-col max-h-none lg:max-h-[calc(100vh-57px)] overflow-y-auto">
-      
-      <!-- Section A: Shot Tagging Controller -->
-      <div class="p-4 border-b border-cyber-border space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h2 class="font-sans font-bold text-sm tracking-tight text-cyan-300 flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            <span>Điều Khiển Chấm Cú Đánh</span>
-          </h2>
-          <span class="text-xs font-medium text-slate-300">Click sân để chấm</span>
-        </div>
-
-        <!-- Active Hitter Toggle -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="selectPlayerABtn" class="p-2.5 rounded-lg border-2 border-cyan-400 bg-cyan-500/15 text-left transition flex items-center justify-between">
-            <div>
-              <div class="text-xs font-medium text-cyan-200">Bên Trái / Gần</div>
-              <div class="text-[13px] font-bold text-white truncate max-w-[115px] mt-0.5" id="btnPlayerAName">PLAYER 1</div>
-            </div>
-            <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff] shrink-0"></span>
-          </button>
-
-          <button id="selectPlayerBBtn" class="p-2.5 rounded-lg border border-cyber-border bg-cyber-card hover:border-amber-400/50 text-left transition flex items-center justify-between">
-            <div>
-              <div class="text-xs font-medium text-amber-200">Bên Phải / Xa</div>
-              <div class="text-[13px] font-bold text-white truncate max-w-[115px] mt-0.5" id="btnPlayerBName">PLAYER 2</div>
-            </div>
-            <span class="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_8px_#ffaa00] shrink-0"></span>
-          </button>
-        </div>
-
-        <!-- Shot Type Grid (1-6) -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-2">Loại cú đánh (Phím tắt 1 – 6):</label>
-          <div class="grid grid-cols-2 gap-2" id="shotTypeGrid">
-            <!-- Populated by JS -->
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">Max Smash:</span>
+            <span id="summaryMaxSpeed" class="text-amber-400 font-bold">264 km/h</span>
           </div>
-        </div>
-
-        <!-- Manual Speed Override & Player Foot Offset -->
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Ghi đè tốc độ (km/h)</label>
-            <input type="number" id="manualSpeedInput" placeholder="Tự động tính" min="10" max="490" class="w-full bg-cyber-bg border border-cyber-border rounded-lg px-3 py-2 text-[13px] font-mono text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Độ cao chạm cầu (m)</label>
-            <select id="hitHeightSelect" class="w-full bg-cyber-bg border border-cyber-border rounded-lg px-2.5 py-2 text-[13px] font-sans font-medium text-white focus:border-cyan-400 focus:outline-none">
-              <option value="2.6">2.6m (Nhảy đập)</option>
-              <option value="2.1" selected>2.1m (Trên đầu)</option>
-              <option value="1.2">1.2m (Ngang lưới)</option>
-              <option value="0.5">0.5m (Cứu cầu thấp)</option>
-            </select>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">Di chuyển:</span>
+            <span id="summaryTotalMove" class="text-emerald-400 font-bold">--</span>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Section B: Match Customization & HUD Layers -->
-      <div class="p-4 border-b border-cyber-border space-y-3">
-        <details open class="group">
-          <summary class="font-sans font-bold text-sm tracking-tight text-slate-100 cursor-pointer flex items-center justify-between list-none">
-            <span class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-              <span>Tùy Chỉnh HUD & Tên VĐV</span>
-            </span>
-            <span class="text-xs text-slate-300 group-open:rotate-180 transition-transform">▼</span>
-          </summary>
-
-          <div class="mt-3 space-y-3 text-[13px]">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Tiêu đề trận / Tên CLB (Góc trên)</label>
-              <input type="text" id="hudTitleInput" value="VAR • @PHONGVAR.CAULONG" class="w-full bg-cyber-bg border border-cyber-border rounded-lg px-3 py-2 text-[13px] font-semibold text-cyan-200 focus:border-cyan-400 focus:outline-none" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-medium text-cyan-300 mb-1.5">Tên Player 1</label>
-                <input type="text" id="playerANameInput" value="PLAYER 1" class="w-full bg-cyber-bg border border-cyber-border rounded-lg px-3 py-1.5 text-[13px] font-semibold text-white focus:border-cyan-400 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-amber-300 mb-1.5">Tên Player 2</label>
-                <input type="text" id="playerBNameInput" value="PLAYER 2" class="w-full bg-cyber-bg border border-cyber-border rounded-lg px-3 py-1.5 text-[13px] font-semibold text-white focus:border-amber-400 focus:outline-none" />
-              </div>
-            </div>
-
-            <!-- HUD Layer Visibility Toggles -->
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <label class="flex items-center gap-2 bg-cyber-bg px-3 py-2 rounded-lg border border-cyber-border cursor-pointer hover:border-slate-600 transition">
-                <input type="checkbox" id="toggleTopStats" checked class="accent-cyan-400 w-4 h-4" />
-                <span class="text-xs font-medium text-slate-200">Bảng Tốc độ & Rally</span>
-              </label>
-              <label class="flex items-center gap-2 bg-cyber-bg px-3 py-2 rounded-lg border border-cyber-border cursor-pointer hover:border-slate-600 transition">
-                <input type="checkbox" id="toggleTacticalMap" checked class="accent-cyan-400 w-4 h-4" />
-                <span class="text-xs font-medium text-slate-200">Tactical Map 2D</span>
-              </label>
-              <label class="flex items-center gap-2 bg-cyber-bg px-3 py-2 rounded-lg border border-cyber-border cursor-pointer hover:border-slate-600 transition">
-                <input type="checkbox" id="togglePlayerHUD" checked class="accent-cyan-400 w-4 h-4" />
-                <span class="text-xs font-medium text-slate-200">Vòng chân & STA%</span>
-              </label>
-              <label class="flex items-center gap-2 bg-cyber-bg px-3 py-2 rounded-lg border border-cyber-border cursor-pointer hover:border-slate-600 transition">
-                <input type="checkbox" id="toggleTrajectory" checked class="accent-cyan-400 w-4 h-4" />
-                <span class="text-xs font-medium text-slate-200">Vệt sáng quỹ đạo</span>
-              </label>
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- Section C: Recorded Shots List & Data Backup -->
-      <div class="p-4 flex-1 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-sans font-bold text-sm tracking-tight text-slate-100">
-            Danh Sách Nhịp Cầu (<span id="shotCountBadge" class="text-cyan-300 font-mono tabular-nums">0</span>)
-          </h2>
-          <div class="flex items-center gap-2">
-            <button id="btnUndoShot" class="px-2.5 py-1 rounded-md bg-cyber-card hover:bg-slate-800 border border-cyber-border text-xs font-medium text-slate-200" title="Xóa cú đánh vừa chấm">Hoàn tác</button>
-            <button id="btnClearShots" class="px-2.5 py-1 rounded-md bg-red-950/40 hover:bg-red-900/50 border border-red-500/30 text-xs font-medium text-red-200">Xóa hết</button>
-          </div>
-        </div>
-
-        <!-- Scrollable Shot List -->
-        <div id="shotListContainer" class="flex-1 min-h-[160px] max-h-[280px] overflow-y-auto space-y-2 pr-1">
-          <div class="text-center py-8 px-3 text-[13px] leading-relaxed text-slate-400 border border-dashed border-cyber-border rounded-lg">
-            Chưa có điểm chạm cầu nào.<br/>Chọn Bước 2 và click lên sân để bắt đầu!
-          </div>
-        </div>
-
-        <!-- JSON Export / Import -->
-        <div class="pt-2.5 border-t border-cyber-border flex items-center justify-between gap-2.5">
-          <button id="btnExportJson" class="flex-1 py-2 px-3 rounded-lg bg-cyber-card hover:bg-slate-800 border border-cyber-border text-xs font-semibold text-slate-200 transition">
-            Lưu Dữ Liệu (.JSON)
-          </button>
-          <label class="flex-1 py-2 px-3 rounded-lg bg-cyber-card hover:bg-slate-800 border border-cyber-border text-xs font-semibold text-slate-200 text-center cursor-pointer transition">
-            Nạp Dữ Liệu (.JSON)
-            <input type="file" id="jsonInput" accept=".json" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-    </aside>
   </main>
 
   <script>
+    /**
+     * ============================================================================
+     * BADMINTON VAR & TELEMETRY HUD STUDIO — SINGLES (2P) & DOUBLES (4P) AI VISION
+     * ============================================================================
+     */
+
     const COURT_WIDTH_M = 6.1;
     const COURT_LENGTH_M = 13.4;
+    const CANVAS_W = 1280;
+    const CANVAS_H = 720;
 
-    const SHOT_TYPES = [
-      { id: 'CLEAR',      label: 'CLEAR (Phông)',     key: '1', kFactor: 1.24, arcHeight: 155, color: '#00f0ff' },
-      { id: 'LIFT',       label: 'LIFT (Bổng)',       key: '2', kFactor: 1.26, arcHeight: 165, color: '#38bdf8' },
-      { id: 'DRIVE',      label: 'DRIVE (Tạt)',       key: '3', kFactor: 1.15, arcHeight: 35,  color: '#a855f7' },
-      { id: 'DROP',       label: 'DROP (Bỏ nhỏ)',     key: '4', kFactor: 1.08, arcHeight: 65,  color: '#10b981' },
-      { id: 'SMASH',      label: 'SMASH (Đập)',       key: '5', kFactor: 1.48, arcHeight: 18,  color: '#ffaa00' },
-      { id: 'JUMP SMASH', label: 'JUMP SMASH',        key: '6', kFactor: 1.58, arcHeight: 12,  color: '#ff3b5c' },
-    ];
+    const PLAYER_COLORS = {
+      A1: '#00f0ff', // Cyan (Near Team P1)
+      A2: '#2dd4bf', // Teal (Near Team P2)
+      B1: '#ffaa00', // Amber (Far Team P3)
+      B2: '#fb7185', // Coral-Rose (Far Team P4)
+    };
+
+    const SHOT_PALETTE = {
+      'SMASH':      { arcHeight: 18,  color: '#ffaa00' },
+      'JUMP SMASH': { arcHeight: 12,  color: '#ff3b5c' },
+      'CLEAR':      { arcHeight: 155, color: '#00f0ff' },
+      'LIFT':       { arcHeight: 165, color: '#38bdf8' },
+      'DRIVE':      { arcHeight: 34,  color: '#a855f7' },
+      'DROP':       { arcHeight: 62,  color: '#10b981' },
+    };
 
     const state = {
-      mode: 'calibrate',
-      sourceType: 'demo',
+      sourceType: 'demo',      // 'demo' | 'video'
+      requestedFormat: 'auto', // 'auto' | 'singles' | 'doubles'
+      isDoubles: true,         // true = 4 players (A1, A2, B1, B2), false = 2 players (A1, B1)
+      demoScenario: 'doubles_smash',
       isPlaying: false,
+      isScanning: false,
+      isExporting: false,
       currentTime: 0,
-      duration: 14.0,
-      playbackRate: 0.5,
+      duration: 12.0,
+      playbackRate: 1.0,
       rallyStartTime: 0,
       lastFrameTimestamp: 0,
       activeVideoUrl: null,
 
       corners: [
-        { x: 0.28, y: 0.34, label: 'Góc Trên-Trái' },
-        { x: 0.72, y: 0.34, label: 'Góc Trên-Phải' },
-        { x: 0.88, y: 0.86, label: 'Góc Dưới-Phải' },
-        { x: 0.12, y: 0.86, label: 'Góc Dưới-Trái' }
+        { x: 0.30, y: 0.33 },
+        { x: 0.70, y: 0.33 },
+        { x: 0.87, y: 0.88 },
+        { x: 0.13, y: 0.88 }
       ],
+      detectedCameraAngle: 'Góc sau sân (Broadcast)',
+      showCalibrateOverlay: false,
+      showTacticalLinks: true,
       draggingCornerIndex: -1,
 
       H_screenToCourt: null,
       H_courtToScreen: null,
 
-      activePlayer: 'A',
-      activeShotType: 'CLEAR',
+      // Auto-tracked player trajectories: [{ time, A1, A2, B1, B2 }]
+      playerTracks: [],
+
+      // Shots: [{ time, player: 'A1'|'A2'|'B1'|'B2', shotType, screenX, screenY, courtX, courtY, speedKmh }]
       shots: [],
 
       hudTitle: 'VAR • @PHONGVAR.CAULONG',
-      playerAName: 'PLAYER 1',
-      playerBName: 'PLAYER 2',
-      showTopStats: true,
-      showTacticalMap: true,
-      showPlayerHUD: true,
-      showTrajectory: true,
-
-      isExporting: false
+      playerNames: {
+        A1: 'PLAYER 1',
+        A2: 'PLAYER 2',
+        B1: 'PLAYER 3',
+        B2: 'PLAYER 4'
+      }
     };
 
     const canvas = document.getElementById('hudCanvas');
@@ -392,58 +348,46 @@
     const currentTimeLabel = document.getElementById('currentTimeLabel');
     const durationLabel = document.getElementById('durationLabel');
 
-    const CANVAS_W = 1280;
-    const CANVAS_H = 720;
     canvas.width = CANVAS_W;
     canvas.height = CANVAS_H;
 
-    function showToast(message, type = 'info') {
+    function showToast(msg, type = 'info') {
       const box = document.getElementById('toastBox');
       const el = document.createElement('div');
-      const colors = {
-        info: 'border-cyan-500/50 bg-slate-900/95 text-cyan-200',
-        success: 'border-emerald-500/50 bg-slate-900/95 text-emerald-200',
-        warn: 'border-amber-500/50 bg-slate-900/95 text-amber-200'
+      const styles = {
+        info: 'border-cyan-400/40 bg-obsidian-900/95 text-cyan-200',
+        success: 'border-emerald-400/40 bg-obsidian-900/95 text-emerald-200',
+        warn: 'border-amber-400/40 bg-obsidian-900/95 text-amber-200'
       };
-      el.className = `px-4 py-2.5 rounded-lg border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = message;
+      el.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur-xl transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
       box.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(8px)';
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3400);
     }
 
     function solveLinearSystem(A, b) {
       const n = b.length;
       const M = A.map((row, i) => [...row, b[i]]);
-
       for (let col = 0; col < n; col++) {
         let maxRow = col;
         for (let row = col + 1; row < n; row++) {
-          if (Math.abs(M[row][col]) > Math.abs(M[maxRow][col])) {
-            maxRow = row;
-          }
+          if (Math.abs(M[row][col]) > Math.abs(M[maxRow][col])) maxRow = row;
         }
         [M[col], M[maxRow]] = [M[maxRow], M[col]];
-
         if (Math.abs(M[col][col]) < 1e-10) continue;
-
         for (let row = col + 1; row < n; row++) {
           const factor = M[row][col] / M[col][col];
-          for (let j = col; j <= n; j++) {
-            M[row][j] -= factor * M[col][j];
-          }
+          for (let j = col; j <= n; j++) M[row][j] -= factor * M[col][j];
         }
       }
-
       const x = new Array(n).fill(0);
       for (let i = n - 1; i >= 0; i--) {
         let sum = M[i][n];
-        for (let j = i + 1; j < n; j++) {
-          sum -= M[i][j] * x[j];
-        }
+        for (let j = i + 1; j < n; j++) sum -= M[i][j] * x[j];
         x[i] = Math.abs(M[i][i]) > 1e-10 ? sum / M[i][i] : 0;
       }
       return x;
@@ -452,7 +396,6 @@
     function computeHomography(srcPts, dstPts) {
       const A = [];
       const b = [];
-
       for (let i = 0; i < 4; i++) {
         const { x, y } = srcPts[i];
         const { x: u, y: v } = dstPts[i];
@@ -461,13 +404,8 @@
         A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
         b.push(v);
       }
-
       const h = solveLinearSystem(A, b);
-      return [
-        h[0], h[1], h[2],
-        h[3], h[4], h[5],
-        h[6], h[7], 1.0
-      ];
+      return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1.0];
     }
 
     function applyHomography(H, x, y) {
@@ -481,64 +419,473 @@
     }
 
     function updateHomographyMatrices() {
-      const screenPts = state.corners.map(c => ({
-        x: c.x * CANVAS_W,
-        y: c.y * CANVAS_H
-      }));
+      const screenPts = state.corners.map(c => ({ x: c.x * CANVAS_W, y: c.y * CANVAS_H }));
       const courtPts = [
         { x: 0, y: 0 },
         { x: COURT_WIDTH_M, y: 0 },
         { x: COURT_WIDTH_M, y: COURT_LENGTH_M },
         { x: 0, y: COURT_LENGTH_M }
       ];
-
       state.H_screenToCourt = computeHomography(screenPts, courtPts);
       state.H_courtToScreen = computeHomography(courtPts, screenPts);
     }
 
-    function recalculateAllShots() {
-      state.shots.sort((a, b) => a.time - b.time);
+    // ============================================================================
+    // DOUBLES TACTICAL FORMATION ANALYZER (ATTACK FRONT-BACK vs DEFENSE SIDE-BY-SIDE)
+    // ============================================================================
+    function analyzeDoublesFormation(p1Pos, p2Pos) {
+      const dx = Math.abs(p1Pos.x - p2Pos.x);
+      const dy = Math.abs(p1Pos.y - p2Pos.y);
 
-      for (let i = 0; i < state.shots.length; i++) {
-        const curr = state.shots[i];
-        const courtPos = applyHomography(state.H_screenToCourt, curr.screenX, curr.screenY);
-        curr.courtX = Math.max(-1, Math.min(COURT_WIDTH_M + 1, courtPos.x));
-        curr.courtY = Math.max(-1, Math.min(COURT_LENGTH_M + 1, courtPos.y));
+      if (dy >= 2.25) {
+        return {
+          code: 'ATTACK',
+          label: 'TẤN CÔNG (TRƯỚC-SAU)',
+          shortLabel: 'Công (Trước-Sau)',
+          color: '#ffaa00',
+          dx,
+          dy
+        };
+      }
+      if (dx >= 1.95 && dy < 2.25) {
+        return {
+          code: 'DEFENSE',
+          label: 'PHÒNG THỦ (DÀN NGANG)',
+          shortLabel: 'Thủ (Dàn ngang)',
+          color: '#00f0ff',
+          dx,
+          dy
+        };
+      }
+      return {
+        code: 'ROTATING',
+        label: 'XOAY VÒNG CHUYỂN TRẠNG',
+        shortLabel: 'Xoay vòng',
+        color: '#a855f7',
+        dx,
+        dy
+      };
+    }
 
-        if (curr.manualSpeed && curr.manualSpeed > 0) {
-          curr.speedKmh = Math.round(curr.manualSpeed);
-          continue;
-        }
+    // ============================================================================
+    // CLIENT-SIDE AI VISION: MULTI-ANGLE COURT + 2P/4P MULTI-PLAYER TRACKING
+    // ============================================================================
+    function autoDetectCourtCornersFromImageData(imgData, w, h) {
+      const data = imgData.data;
+      const mask = new Uint8Array(w * h);
+      let courtPixelCount = 0;
 
-        if (i < state.shots.length - 1) {
-          const next = state.shots[i + 1];
-          const nextCourt = applyHomography(state.H_screenToCourt, next.screenX, next.screenY);
-          const dx = nextCourt.x - curr.courtX;
-          const dy = nextCourt.y - curr.courtY;
-          const dz = (next.hitHeight || 1.5) - (curr.hitHeight || 2.0);
-          const dist3D = Math.sqrt(dx * dx + dy * dy + dz * dz);
-          const dt = Math.max(0.12, next.time - curr.time);
+      for (let y = Math.floor(h * 0.12); y < Math.floor(h * 0.96); y++) {
+        for (let x = Math.floor(w * 0.03); x < Math.floor(w * 0.97); x++) {
+          const idx = (y * w + x) * 4;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
 
-          const shotDef = SHOT_TYPES.find(s => s.id === curr.shotType) || SHOT_TYPES[0];
-          const rawSpeed = (dist3D / dt) * 3.6 * shotDef.kFactor;
-          curr.speedKmh = Math.round(Math.max(28, Math.min(360, rawSpeed)));
-        } else {
-          const defaultSpeeds = {
-            'CLEAR': 112,
-            'LIFT': 98,
-            'DRIVE': 142,
-            'DROP': 68,
-            'SMASH': 214,
-            'JUMP SMASH': 246
-          };
-          curr.speedKmh = defaultSpeeds[curr.shotType] || 110;
+          const isGreenCourt = g > 65 && g > r * 1.15 && g > b * 1.05 && r < 165;
+          const isBlueCourt  = b > 85 && b > r * 1.25 && g > 55 && r < 140;
+          const isRedCourt   = r > 110 && r > g * 1.35 && r > b * 1.35;
+
+          if (isGreenCourt || isBlueCourt || isRedCourt) {
+            mask[y * w + x] = 1;
+            courtPixelCount++;
+          }
         }
       }
 
-      renderShotListUI();
-      renderTimelineMarkers();
+      if (courtPixelCount < w * h * 0.06) {
+        state.detectedCameraAngle = 'Tự động căn sân tiêu chuẩn';
+        return [
+          { x: 0.28, y: 0.34 },
+          { x: 0.72, y: 0.34 },
+          { x: 0.88, y: 0.88 },
+          { x: 0.12, y: 0.88 }
+        ];
+      }
+
+      const rowSpans = [];
+      for (let y = Math.floor(h * 0.14); y < Math.floor(h * 0.95); y++) {
+        let minX = w, maxX = -1, count = 0;
+        for (let x = 0; x < w; x++) {
+          if (mask[y * w + x]) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            count++;
+          }
+        }
+        if (count > w * 0.12 && (maxX - minX) > w * 0.15) {
+          rowSpans.push({ y, minX, maxX, width: maxX - minX });
+        }
+      }
+
+      if (rowSpans.length < 10) {
+        state.detectedCameraAngle = 'Góc sân tiêu chuẩn';
+        return [
+          { x: 0.28, y: 0.34 },
+          { x: 0.72, y: 0.34 },
+          { x: 0.88, y: 0.88 },
+          { x: 0.12, y: 0.88 }
+        ];
+      }
+
+      const topSlice = rowSpans.slice(0, Math.max(3, Math.floor(rowSpans.length * 0.12)));
+      const botSlice = rowSpans.slice(-Math.max(3, Math.floor(rowSpans.length * 0.12)));
+      const avg = (arr, fn) => arr.reduce((s, item) => s + fn(item), 0) / arr.length;
+
+      const topY = avg(topSlice, r => r.y) / h;
+      const botY = avg(botSlice, r => r.y) / h;
+      const topLeftX = avg(topSlice, r => r.minX) / w;
+      const topRightX = avg(topSlice, r => r.maxX) / w;
+      const botLeftX = avg(botSlice, r => r.minX) / w;
+      const botRightX = avg(botSlice, r => r.maxX) / w;
+
+      const topCenter = (topLeftX + topRightX) / 2;
+      const botCenter = (botLeftX + botRightX) / 2;
+      const skew = Math.abs(topCenter - botCenter);
+      const topWidth = topRightX - topLeftX;
+      const botWidth = botRightX - botLeftX;
+
+      if (skew > 0.08) {
+        state.detectedCameraAngle = 'Góc chéo sân 45°';
+      } else if (topWidth / Math.max(0.01, botWidth) > 0.78) {
+        state.detectedCameraAngle = 'Góc ngang / Toàn cảnh';
+      } else {
+        state.detectedCameraAngle = 'Góc sau sân (Broadcast)';
+      }
+
+      return [
+        { x: Math.max(0.04, Math.min(0.95, topLeftX)),  y: Math.max(0.12, Math.min(0.85, topY)) },
+        { x: Math.max(0.05, Math.min(0.96, topRightX)), y: Math.max(0.12, Math.min(0.85, topY)) },
+        { x: Math.max(0.05, Math.min(0.97, botRightX)), y: Math.max(0.20, Math.min(0.95, botY)) },
+        { x: Math.max(0.03, Math.min(0.95, botLeftX)),  y: Math.max(0.20, Math.min(0.95, botY)) }
+      ];
     }
 
+    function updateTwoPlayerCluster(points, prevP1, prevP2, minY, maxY) {
+      if (points.length < 4) return { p1: prevP1, p2: prevP2, spread: 0 };
+
+      let c1 = { ...prevP1 };
+      let c2 = { ...prevP2 };
+
+      for (let iter = 0; iter < 3; iter++) {
+        let s1x = 0, s1y = 0, w1 = 0;
+        let s2x = 0, s2y = 0, w2 = 0;
+
+        for (let i = 0; i < points.length; i++) {
+          const pt = points[i];
+          const d1 = Math.hypot(pt.x - c1.x, pt.y - c1.y);
+          const d2 = Math.hypot(pt.x - c2.x, pt.y - c2.y);
+          if (d1 <= d2) {
+            s1x += pt.x * pt.w;
+            s1y += pt.y * pt.w;
+            w1 += pt.w;
+          } else {
+            s2x += pt.x * pt.w;
+            s2y += pt.y * pt.w;
+            w2 += pt.w;
+          }
+        }
+
+        if (w1 > 120) {
+          c1 = {
+            x: Math.max(0.35, Math.min(COURT_WIDTH_M - 0.35, s1x / w1)),
+            y: Math.max(minY, Math.min(maxY, s1y / w1))
+          };
+        }
+        if (w2 > 120) {
+          c2 = {
+            x: Math.max(0.35, Math.min(COURT_WIDTH_M - 0.35, s2x / w2)),
+            y: Math.max(minY, Math.min(maxY, s2y / w2))
+          };
+        }
+      }
+
+      const sep = Math.hypot(c2.x - c1.x, c2.y - c1.y);
+      if (sep < 1.35) {
+        const pushX = c1.x < COURT_WIDTH_M / 2 ? 0.85 : -0.85;
+        c2.x = Math.max(0.45, Math.min(COURT_WIDTH_M - 0.45, c1.x + pushX));
+      }
+
+      return {
+        p1: { x: prevP1.x * 0.62 + c1.x * 0.38, y: prevP1.y * 0.62 + c1.y * 0.38 },
+        p2: { x: prevP2.x * 0.62 + c2.x * 0.38, y: prevP2.y * 0.62 + c2.y * 0.38 },
+        spread: sep
+      };
+    }
+
+    async function runAutoVideoVisionPipeline(video) {
+      state.isScanning = true;
+      const overlay = document.getElementById('aiScanOverlay');
+      const progressBar = document.getElementById('aiScanProgressBar');
+      const stepText = document.getElementById('aiScanStepText');
+      const percentText = document.getElementById('aiScanPercentText');
+
+      overlay.classList.remove('hidden');
+      progressBar.style.width = '4%';
+      stepText.textContent = 'Đang hiệu chuẩn tự động 4 góc sân...';
+      percentText.textContent = '4%';
+
+      const scanW = 320;
+      const scanH = 180;
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = scanW;
+      offCanvas.height = scanH;
+      const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+
+      const duration = Math.min(video.duration || 10, 45);
+      const sampleFps = 12;
+      const totalSteps = Math.max(12, Math.floor(duration * sampleFps));
+
+      const seekVideo = (t) => new Promise((resolve) => {
+        const onSeeked = () => {
+          video.removeEventListener('seeked', onSeeked);
+          resolve();
+        };
+        video.addEventListener('seeked', onSeeked);
+        video.currentTime = Math.min(duration - 0.02, Math.max(0, t));
+      });
+
+      await seekVideo(Math.min(0.3, duration * 0.1));
+      offCtx.drawImage(video, 0, 0, scanW, scanH);
+      const initialFrame = offCtx.getImageData(0, 0, scanW, scanH);
+      state.corners = autoDetectCourtCornersFromImageData(initialFrame, scanW, scanH);
+      updateHomographyMatrices();
+
+      let prevGray = null;
+      const rawSamples = [];
+      let totalSpreadAcc = 0;
+      let spreadSamples = 0;
+
+      let posA1 = { x: COURT_WIDTH_M * 0.28, y: COURT_LENGTH_M * 0.78 };
+      let posA2 = { x: COURT_WIDTH_M * 0.72, y: COURT_LENGTH_M * 0.80 };
+      let posB1 = { x: COURT_WIDTH_M * 0.28, y: COURT_LENGTH_M * 0.22 };
+      let posB2 = { x: COURT_WIDTH_M * 0.72, y: COURT_LENGTH_M * 0.24 };
+
+      let singleA = { x: COURT_WIDTH_M * 0.48, y: COURT_LENGTH_M * 0.78 };
+      let singleB = { x: COURT_WIDTH_M * 0.52, y: COURT_LENGTH_M * 0.22 };
+
+      for (let i = 0; i <= totalSteps; i++) {
+        const t = (i / totalSteps) * duration;
+        await seekVideo(t);
+        offCtx.drawImage(video, 0, 0, scanW, scanH);
+        const frame = offCtx.getImageData(0, 0, scanW, scanH).data;
+
+        const gray = new Float32Array(scanW * scanH);
+        for (let p = 0; p < scanW * scanH; p++) {
+          const idx = p * 4;
+          gray[p] = 0.299 * frame[idx] + 0.587 * frame[idx + 1] + 0.114 * frame[idx + 2];
+        }
+
+        if (prevGray) {
+          const nearPts = [];
+          const farPts = [];
+          let sumAx = 0, sumAy = 0, wA = 0;
+          let sumBx = 0, sumBy = 0, wB = 0;
+          let bestShuttleScore = 0;
+          let shuttlePx = null;
+
+          for (let y = 8; y < scanH - 8; y += 2) {
+            for (let x = 8; x < scanW - 8; x += 2) {
+              const p = y * scanW + x;
+              const diff = Math.abs(gray[p] - prevGray[p]);
+              if (diff < 22) continue;
+
+              const fullX = (x / scanW) * CANVAS_W;
+              const fullY = (y / scanH) * CANVAS_H;
+              const cPos = applyHomography(state.H_screenToCourt, fullX, fullY);
+
+              if (cPos.x >= -0.7 && cPos.x <= COURT_WIDTH_M + 0.7 && cPos.y >= -0.9 && cPos.y <= COURT_LENGTH_M + 0.9) {
+                if (cPos.y >= COURT_LENGTH_M * 0.52) {
+                  nearPts.push({ x: cPos.x, y: cPos.y, w: diff });
+                  sumAx += cPos.x * diff; sumAy += cPos.y * diff; wA += diff;
+                } else {
+                  farPts.push({ x: cPos.x, y: cPos.y, w: diff });
+                  sumBx += cPos.x * diff; sumBy += cPos.y * diff; wB += diff;
+                }
+              }
+
+              const brightness = gray[p];
+              const score = diff * (brightness > 175 ? 1.6 : 0.7);
+              if (score > bestShuttleScore && fullY < CANVAS_H * 0.88) {
+                bestShuttleScore = score;
+                shuttlePx = { x: fullX, y: fullY, cPos };
+              }
+            }
+          }
+
+          if (wA > 420) {
+            singleA = {
+              x: singleA.x * 0.65 + Math.max(0.4, Math.min(COURT_WIDTH_M - 0.4, sumAx / wA)) * 0.35,
+              y: singleA.y * 0.65 + Math.max(COURT_LENGTH_M * 0.54, Math.min(COURT_LENGTH_M - 0.3, sumAy / wA)) * 0.35
+            };
+          }
+          if (wB > 340) {
+            singleB = {
+              x: singleB.x * 0.65 + Math.max(0.4, Math.min(COURT_WIDTH_M - 0.4, sumBx / wB)) * 0.35,
+              y: singleB.y * 0.65 + Math.max(0.3, Math.min(COURT_LENGTH_M * 0.46, sumBy / wB)) * 0.35
+            };
+          }
+
+          const resNear = updateTwoPlayerCluster(nearPts, posA1, posA2, COURT_LENGTH_M * 0.53, COURT_LENGTH_M - 0.25);
+          posA1 = resNear.p1;
+          posA2 = resNear.p2;
+
+          const resFar = updateTwoPlayerCluster(farPts, posB1, posB2, 0.25, COURT_LENGTH_M * 0.47);
+          posB1 = resFar.p1;
+          posB2 = resFar.p2;
+
+          if (resNear.spread > 0 || resFar.spread > 0) {
+            totalSpreadAcc += Math.max(resNear.spread, resFar.spread);
+            spreadSamples++;
+          }
+
+          rawSamples.push({
+            time: t,
+            doubles: { A1: { ...posA1 }, A2: { ...posA2 }, B1: { ...posB1 }, B2: { ...posB2 } },
+            singles: { A1: { ...singleA }, B1: { ...singleB } },
+            shuttle: shuttlePx
+          });
+        }
+
+        prevGray = gray;
+
+        if (i % 3 === 0 || i === totalSteps) {
+          const pct = Math.min(98, Math.round(10 + (i / totalSteps) * 88));
+          progressBar.style.width = `${pct}%`;
+          percentText.textContent = `${pct}%`;
+          stepText.textContent = `Đang theo dõi VĐV & quỹ đạo cầu (${t.toFixed(1)}s / ${duration.toFixed(1)}s)...`;
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      if (state.requestedFormat === 'singles') {
+        state.isDoubles = false;
+      } else if (state.requestedFormat === 'doubles') {
+        state.isDoubles = true;
+      } else {
+        const avgSpread = spreadSamples > 0 ? totalSpreadAcc / spreadSamples : 0;
+        state.isDoubles = avgSpread > 2.05;
+      }
+
+      updateFormatUI();
+
+      state.playerTracks = rawSamples.map(s => (
+        state.isDoubles
+          ? { time: s.time, A1: s.doubles.A1, A2: s.doubles.A2, B1: s.doubles.B1, B2: s.doubles.B2 }
+          : { time: s.time, A1: s.singles.A1, B1: s.singles.B1 }
+      ));
+
+      const detectedShots = [];
+      let lastShotTime = -1.0;
+
+      const pickClosestHitter = (sample, isNearHalf, shuttleCourtPos) => {
+        if (!state.isDoubles) return isNearHalf ? 'A1' : 'B1';
+        const candidates = isNearHalf ? ['A1', 'A2'] : ['B1', 'B2'];
+        const pFirst = sample.doubles[candidates[0]];
+        const pSecond = sample.doubles[candidates[1]];
+        const d1 = Math.hypot(pFirst.x - shuttleCourtPos.x, pFirst.y - shuttleCourtPos.y);
+        const d2 = Math.hypot(pSecond.x - shuttleCourtPos.x, pSecond.y - shuttleCourtPos.y);
+        return d1 <= d2 ? candidates[0] : candidates[1];
+      };
+
+      for (let i = 2; i < rawSamples.length - 2; i++) {
+        const prev = rawSamples[i - 1];
+        const curr = rawSamples[i];
+        const next = rawSamples[i + 1];
+        if (!prev.shuttle || !curr.shuttle || !next.shuttle) continue;
+
+        const vy1 = curr.shuttle.y - prev.shuttle.y;
+        const vy2 = next.shuttle.y - curr.shuttle.y;
+        const isReversal = (vy1 * vy2 < 0) || Math.abs(vy2 - vy1) > 26;
+
+        if (isReversal && (curr.time - lastShotTime) >= 0.60) {
+          const isNear = curr.shuttle.cPos.y > COURT_LENGTH_M * 0.5;
+          const hitter = pickClosestHitter(curr, isNear, curr.shuttle.cPos);
+          const footCourt = state.isDoubles ? curr.doubles[hitter] : curr.singles[hitter];
+          const footScr = applyHomography(state.H_courtToScreen, footCourt.x, footCourt.y);
+
+          detectedShots.push({
+            time: Number(curr.time.toFixed(2)),
+            player: hitter,
+            shotType: 'CLEAR',
+            screenX: footScr.x * 0.62 + curr.shuttle.x * 0.38,
+            screenY: Math.max(70, footScr.y - 68),
+            courtX: footCourt.x,
+            courtY: footCourt.y,
+            speedKmh: 125
+          });
+          lastShotTime = curr.time;
+        }
+      }
+
+      if (detectedShots.length < 3) {
+        const stepCount = Math.max(4, Math.min(12, Math.floor(duration / 1.1)));
+        detectedShots.length = 0;
+        const cycle = state.isDoubles ? ['A1', 'B1', 'A2', 'B2'] : ['A1', 'B1'];
+        for (let k = 0; k < stepCount; k++) {
+          const t = Number((0.4 + k * ((duration - 0.8) / stepCount)).toFixed(2));
+          const hitter = cycle[k % cycle.length];
+          const sample = rawSamples.find(s => s.time >= t) || {
+            doubles: { A1: posA1, A2: posA2, B1: posB1, B2: posB2 },
+            singles: { A1: singleA, B1: singleB }
+          };
+          const cPos = state.isDoubles ? sample.doubles[hitter] : sample.singles[hitter];
+          const scr = applyHomography(state.H_courtToScreen, cPos.x, cPos.y);
+          detectedShots.push({
+            time: t,
+            player: hitter,
+            shotType: 'CLEAR',
+            screenX: scr.x,
+            screenY: Math.max(80, scr.y - 65),
+            courtX: cPos.x,
+            courtY: cPos.y,
+            speedKmh: 138
+          });
+        }
+      }
+
+      for (let i = 0; i < detectedShots.length; i++) {
+        const curr = detectedShots[i];
+        const next = detectedShots[i + 1];
+        if (next) {
+          const distM = Math.hypot(next.courtX - curr.courtX, next.courtY - curr.courtY);
+          const dt = Math.max(0.24, next.time - curr.time);
+          const speed = Math.round(Math.max(64, Math.min(282, (distM / dt) * 3.6 * 1.32)));
+          curr.speedKmh = speed;
+
+          if (speed >= 225) curr.shotType = 'JUMP SMASH';
+          else if (speed >= 182) curr.shotType = 'SMASH';
+          else if (speed >= 145) curr.shotType = 'DRIVE';
+          else if (distM < 6.8) curr.shotType = 'DROP';
+          else curr.shotType = i % 2 === 0 ? 'CLEAR' : 'LIFT';
+        } else {
+          curr.shotType = 'SMASH';
+          curr.speedKmh = 224;
+        }
+      }
+
+      state.shots = detectedShots;
+      state.rallyStartTime = detectedShots.length > 0 ? Math.max(0, detectedShots[0].time - 0.25) : 0;
+
+      progressBar.style.width = '100%';
+      percentText.textContent = '100%';
+      stepText.textContent = 'Hoàn tất phân tích VAR Telemetry!';
+
+      await new Promise(r => setTimeout(r, 250));
+      overlay.classList.add('hidden');
+      state.isScanning = false;
+
+      renderTimelineMarkers();
+      updateSummaryMetrics();
+      seekToTime(0);
+      state.isPlaying = true;
+      updatePlayButtonUI();
+      videoEl.playbackRate = state.playbackRate;
+      videoEl.play().catch(() => {});
+      showToast(`Hoàn tất: ${state.isDoubles ? 'Đánh Đôi (4 Người)' : 'Đánh Đơn (2 Người)'} • ${state.shots.length} nhịp cầu!`, 'success');
+    }
+
+    // --- TELEMETRY INTERPOLATION AT TIMESTAMP `t` ---
     function getTelemetryAtTime(t) {
       const activeShots = state.shots.filter(s => s.time <= t);
       const rallyCount = activeShots.length;
@@ -560,49 +907,107 @@
       if (currentShot && nextShot && nextShot.time > currentShot.time) {
         segmentProgress = Math.max(0, Math.min(1, (t - currentShot.time) / (nextShot.time - currentShot.time)));
       } else if (currentShot) {
-        segmentProgress = Math.max(0, Math.min(1, (t - currentShot.time) / 0.8));
+        segmentProgress = Math.max(0, Math.min(1, (t - currentShot.time) / 0.75));
       }
 
-      let moveA = 0;
-      let moveB = 0;
-      let lastPosA = { x: COURT_WIDTH_M * 0.45, y: COURT_LENGTH_M * 0.78 };
-      let lastPosB = { x: COURT_WIDTH_M * 0.55, y: COURT_LENGTH_M * 0.22 };
+      const activeKeys = state.isDoubles ? ['A1', 'A2', 'B1', 'B2'] : ['A1', 'B1'];
+      const positions = {
+        A1: state.isDoubles ? { x: COURT_WIDTH_M * 0.28, y: COURT_LENGTH_M * 0.82 } : { x: COURT_WIDTH_M * 0.46, y: COURT_LENGTH_M * 0.78 },
+        A2: { x: COURT_WIDTH_M * 0.72, y: COURT_LENGTH_M * 0.76 },
+        B1: state.isDoubles ? { x: COURT_WIDTH_M * 0.28, y: COURT_LENGTH_M * 0.20 } : { x: COURT_WIDTH_M * 0.54, y: COURT_LENGTH_M * 0.22 },
+        B2: { x: COURT_WIDTH_M * 0.72, y: COURT_LENGTH_M * 0.25 }
+      };
+      const moves = { A1: 0, A2: 0, B1: 0, B2: 0 };
+      const shotCounts = { A1: 0, A2: 0, B1: 0, B2: 0 };
 
-      for (let i = 0; i < activeShots.length; i++) {
-        const s = activeShots[i];
-        if (s.player === 'A') {
-          const d = Math.hypot(s.courtX - lastPosA.x, s.courtY - lastPosA.y);
-          if (i > 0) moveA += d;
-          lastPosA = { x: s.courtX, y: s.courtY };
-        } else {
-          const d = Math.hypot(s.courtX - lastPosB.x, s.courtY - lastPosB.y);
-          if (i > 0) moveB += d;
-          lastPosB = { x: s.courtX, y: s.courtY };
+      activeShots.forEach(s => {
+        if (shotCounts[s.player] !== undefined) shotCounts[s.player]++;
+      });
+
+      if (state.playerTracks.length > 1) {
+        let prev = state.playerTracks[0];
+        for (let i = 1; i < state.playerTracks.length; i++) {
+          const tr = state.playerTracks[i];
+          if (tr.time <= t) {
+            activeKeys.forEach(k => {
+              if (tr[k] && prev[k]) moves[k] += Math.hypot(tr[k].x - prev[k].x, tr[k].y - prev[k].y);
+            });
+            prev = tr;
+          } else {
+            const u = (t - prev.time) / Math.max(0.01, tr.time - prev.time);
+            activeKeys.forEach(k => {
+              if (tr[k] && prev[k]) {
+                positions[k] = {
+                  x: prev[k].x + (tr[k].x - prev[k].x) * u,
+                  y: prev[k].y + (tr[k].y - prev[k].y) * u
+                };
+              }
+            });
+            break;
+          }
+          activeKeys.forEach(k => { if (prev[k]) positions[k] = { ...prev[k] }; });
+        }
+      } else {
+        const hitCount = { A1: 0, A2: 0, B1: 0, B2: 0 };
+        for (let i = 0; i < activeShots.length; i++) {
+          const s = activeShots[i];
+          const k = s.player;
+          if (positions[k]) {
+            if (hitCount[k] > 0) moves[k] += Math.hypot(s.courtX - positions[k].x, s.courtY - positions[k].y);
+            positions[k] = { x: s.courtX, y: s.courtY };
+            hitCount[k]++;
+          }
+        }
+
+        activeKeys.forEach(k => {
+          const nextS = state.shots.find(s => s.time > t && s.player === k);
+          const prevS = [...activeShots].reverse().find(s => s.player === k);
+          if (prevS && nextS && nextS.time > prevS.time) {
+            const u = (t - prevS.time) / (nextS.time - prevS.time);
+            positions[k] = {
+              x: prevS.courtX + (nextS.courtX - prevS.courtX) * u,
+              y: prevS.courtY + (nextS.courtY - prevS.courtY) * u
+            };
+          }
+        });
+
+        // Doubles tactical partner support movement (cover front net when partner smashes from back, or spread side-by-side when defending)
+        if (state.isDoubles && currentShot) {
+          const hitter = currentShot.player;
+          if (hitter === 'A1' && positions.A1.y > 10.2) {
+            positions.A2.x = Math.max(1.2, Math.min(COURT_WIDTH_M - 1.2, COURT_WIDTH_M - positions.A1.x * 0.7));
+            positions.A2.y = 8.4 + Math.sin(t * 2) * 0.25;
+          } else if (hitter === 'A2' && positions.A2.y > 10.2) {
+            positions.A1.x = Math.max(1.2, Math.min(COURT_WIDTH_M - 1.2, COURT_WIDTH_M - positions.A2.x * 0.7));
+            positions.A1.y = 8.4 + Math.cos(t * 2) * 0.25;
+          }
+          if (hitter === 'B1' && positions.B1.y < 3.2) {
+            positions.B2.x = Math.max(1.2, Math.min(COURT_WIDTH_M - 1.2, COURT_WIDTH_M - positions.B1.x * 0.7));
+            positions.B2.y = 5.0 + Math.sin(t * 2) * 0.25;
+          } else if (hitter === 'B2' && positions.B2.y < 3.2) {
+            positions.B1.x = Math.max(1.2, Math.min(COURT_WIDTH_M - 1.2, COURT_WIDTH_M - positions.B2.x * 0.7));
+            positions.B1.y = 5.0 + Math.cos(t * 2) * 0.25;
+          }
         }
       }
 
-      const nextA = state.shots.find(s => s.time > t && s.player === 'A');
-      const prevA = [...activeShots].reverse().find(s => s.player === 'A');
-      if (prevA && nextA && nextA.time > prevA.time) {
-        const uA = Math.max(0, Math.min(1, (t - prevA.time) / (nextA.time - prevA.time)));
-        lastPosA = {
-          x: prevA.courtX + (nextA.courtX - prevA.courtX) * uA,
-          y: prevA.courtY + (nextA.courtY - prevA.courtY) * uA
-        };
-      }
+      const players = activeKeys.map(k => ({
+        key: k,
+        team: k.startsWith('A') ? 'A' : 'B',
+        name: state.playerNames[k],
+        color: PLAYER_COLORS[k],
+        courtPos: positions[k],
+        move: moves[k].toFixed(1),
+        shotsHit: shotCounts[k],
+        sta: Math.max(62, Math.round(99 - moves[k] * 0.44 - rallyCount * 0.22))
+      }));
 
-      const nextB = state.shots.find(s => s.time > t && s.player === 'B');
-      const prevB = [...activeShots].reverse().find(s => s.player === 'B');
-      if (prevB && nextB && nextB.time > prevB.time) {
-        const uB = Math.max(0, Math.min(1, (t - prevB.time) / (nextB.time - prevB.time)));
-        lastPosB = {
-          x: prevB.courtX + (nextB.courtX - prevB.courtX) * uB,
-          y: prevB.courtY + (nextB.courtY - prevB.courtY) * uB
-        };
-      }
-
-      const staA = Math.max(60, Math.round(99 - moveA * 0.45 - rallyCount * 0.25));
-      const staB = Math.max(60, Math.round(99 - moveB * 0.45 - rallyCount * 0.25));
+      const formations = state.isDoubles
+        ? {
+            A: analyzeDoublesFormation(positions.A1, positions.A2),
+            B: analyzeDoublesFormation(positions.B1, positions.B2)
+          }
+        : null;
 
       return {
         rallyCount,
@@ -611,153 +1016,290 @@
         nextShot,
         segmentProgress,
         lastSpeed: currentShot ? currentShot.speedKmh : 0,
-        moveA: moveA.toFixed(1),
-        moveB: moveB.toFixed(1),
-        staA,
-        staB,
-        posACourt: lastPosA,
-        posBCourt: lastPosB
+        players,
+        formations
       };
     }
 
-    function loadBuiltInDemo() {
+    function updateFormatUI() {
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        const active = btn.dataset.format === state.requestedFormat;
+        btn.className = active
+          ? 'format-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-400/30'
+          : 'format-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
+      });
+      document.getElementById('detectedFormatLabel').textContent = state.isDoubles
+        ? 'Đánh Đôi (4 Người)'
+        : 'Đánh Đơn (2 Người)';
+      document.getElementById('doublesFormationSummary').style.display = state.isDoubles ? 'flex' : 'none';
+    }
+
+    function updateSummaryMetrics() {
+      const maxSpd = state.shots.reduce((m, s) => Math.max(m, s.speedKmh), 0);
+      const endTel = getTelemetryAtTime(state.duration);
+      document.getElementById('summaryMaxSpeed').textContent = maxSpd > 0 ? `${maxSpd} km/h` : '--';
+      if (state.isDoubles) {
+        const teamAMove = (parseFloat(endTel.players[0].move) + parseFloat(endTel.players[1].move)).toFixed(1);
+        const teamBMove = (parseFloat(endTel.players[2].move) + parseFloat(endTel.players[3].move)).toFixed(1);
+        document.getElementById('summaryTotalMove').textContent = `Đội A ${teamAMove}m • Đội B ${teamBMove}m`;
+      } else {
+        document.getElementById('summaryTotalMove').textContent = `${endTel.players[0].move}m / ${endTel.players[1].move}m`;
+      }
+    }
+
+    // --- DEMO SCENARIOS (DOUBLES 4P & SINGLES 2P) ---
+    function loadDemoScenario(scenarioKey) {
+      state.demoScenario = scenarioKey;
       state.sourceType = 'demo';
+      state.playerTracks = [];
       videoEl.pause();
-      state.duration = 12.5;
+      state.duration = 12.0;
       state.currentTime = 0;
       state.rallyStartTime = 0;
       timelineSlider.max = state.duration;
       durationLabel.textContent = formatTime(state.duration);
-      document.getElementById('modeBadgeLabel').textContent = 'SOURCE: DEMO COURT SIMULATOR';
 
-      state.corners = [
-        { x: 0.30, y: 0.33, label: 'Góc Trên-Trái' },
-        { x: 0.70, y: 0.33, label: 'Góc Trên-Phải' },
-        { x: 0.87, y: 0.88, label: 'Góc Dưới-Phải' },
-        { x: 0.13, y: 0.88, label: 'Góc Dưới-Trái' }
-      ];
+      let rallyPreset = [];
+
+      if (scenarioKey === 'doubles_smash') {
+        state.isDoubles = true;
+        state.detectedCameraAngle = 'Góc sau sân (Broadcast)';
+        state.corners = [
+          { x: 0.30, y: 0.33 },
+          { x: 0.70, y: 0.33 },
+          { x: 0.87, y: 0.88 },
+          { x: 0.13, y: 0.88 }
+        ];
+        rallyPreset = [
+          { time: 0.35, player: 'A1', shotType: 'LIFT',       cx: 1.5, cy: 11.4, h: 0.8, speed: 108 },
+          { time: 1.65, player: 'B2', shotType: 'JUMP SMASH', cx: 4.5, cy: 1.5,  h: 2.6, speed: 256 },
+          { time: 2.25, player: 'A2', shotType: 'DRIVE',      cx: 4.6, cy: 10.6, h: 1.1, speed: 164 },
+          { time: 2.95, player: 'B1', shotType: 'DROP',       cx: 1.8, cy: 4.6,  h: 1.3, speed: 78 },
+          { time: 3.85, player: 'A1', shotType: 'LIFT',       cx: 1.6, cy: 8.4,  h: 0.7, speed: 104 },
+          { time: 5.20, player: 'B1', shotType: 'SMASH',      cx: 2.2, cy: 1.8,  h: 2.4, speed: 238 },
+          { time: 5.80, player: 'A2', shotType: 'DRIVE',      cx: 4.4, cy: 10.9, h: 1.0, speed: 171 },
+          { time: 6.50, player: 'B2', shotType: 'DRIVE',      cx: 4.7, cy: 3.2,  h: 1.2, speed: 168 },
+          { time: 7.25, player: 'A1', shotType: 'CLEAR',      cx: 1.5, cy: 11.8, h: 1.6, speed: 126 },
+          { time: 8.60, player: 'B2', shotType: 'DROP',       cx: 4.8, cy: 1.6,  h: 2.1, speed: 74 },
+          { time: 9.55, player: 'A1', shotType: 'LIFT',       cx: 2.1, cy: 8.2,  h: 0.8, speed: 112 },
+          { time: 10.8, player: 'B1', shotType: 'JUMP SMASH', cx: 3.1, cy: 1.9,  h: 2.6, speed: 264 },
+        ];
+      } else if (scenarioKey === 'doubles_defense') {
+        state.isDoubles = true;
+        state.detectedCameraAngle = 'Góc sau sân (Broadcast)';
+        state.corners = [
+          { x: 0.30, y: 0.33 },
+          { x: 0.70, y: 0.33 },
+          { x: 0.87, y: 0.88 },
+          { x: 0.13, y: 0.88 }
+        ];
+        // Side-by-side defense vs front-back attack
+        rallyPreset = [
+          { time: 0.35, player: 'B1', shotType: 'SMASH',      cx: 2.1, cy: 1.7,  h: 2.5, speed: 248 },
+          { time: 0.95, player: 'A1', shotType: 'DRIVE',      cx: 1.4, cy: 10.7, h: 1.0, speed: 168 },
+          { time: 1.55, player: 'B2', shotType: 'SMASH',      cx: 3.8, cy: 4.4,  h: 1.8, speed: 226 },
+          { time: 2.15, player: 'A2', shotType: 'LIFT',       cx: 4.7, cy: 10.9, h: 0.9, speed: 114 },
+          { time: 3.45, player: 'B1', shotType: 'JUMP SMASH', cx: 2.8, cy: 1.5,  h: 2.6, speed: 269 },
+          { time: 4.05, player: 'A1', shotType: 'DROP',       cx: 1.5, cy: 10.5, h: 1.1, speed: 76 },
+          { time: 4.95, player: 'B2', shotType: 'LIFT',       cx: 2.2, cy: 4.8,  h: 0.8, speed: 105 },
+          { time: 6.25, player: 'A2', shotType: 'JUMP SMASH', cx: 4.5, cy: 11.6, h: 2.6, speed: 259 },
+          { time: 6.85, player: 'B1', shotType: 'DRIVE',      cx: 1.4, cy: 2.7,  h: 1.1, speed: 174 },
+          { time: 7.45, player: 'A1', shotType: 'DRIVE',      cx: 1.7, cy: 8.3,  h: 1.3, speed: 179 },
+          { time: 8.15, player: 'B2', shotType: 'CLEAR',      cx: 4.8, cy: 2.5,  h: 1.4, speed: 125 },
+          { time: 9.55, player: 'A2', shotType: 'SMASH',      cx: 3.3, cy: 11.4, h: 2.4, speed: 244 },
+          { time: 10.2, player: 'B1', shotType: 'DRIVE',      cx: 1.6, cy: 2.9,  h: 1.0, speed: 166 },
+          { time: 10.9, player: 'A1', shotType: 'SMASH',      cx: 2.4, cy: 8.1,  h: 2.1, speed: 235 },
+        ];
+      } else if (scenarioKey === 'doubles_diagonal') {
+        state.isDoubles = true;
+        state.detectedCameraAngle = 'Góc chéo sân 45°';
+        state.corners = [
+          { x: 0.22, y: 0.35 },
+          { x: 0.62, y: 0.28 },
+          { x: 0.91, y: 0.79 },
+          { x: 0.28, y: 0.91 }
+        ];
+        rallyPreset = [
+          { time: 0.4,  player: 'A2', shotType: 'CLEAR',      cx: 4.7, cy: 11.9, h: 2.1, speed: 124 },
+          { time: 1.7,  player: 'B1', shotType: 'SMASH',      cx: 1.7, cy: 1.7,  h: 2.4, speed: 229 },
+          { time: 2.35, player: 'A1', shotType: 'DRIVE',      cx: 1.5, cy: 10.8, h: 1.1, speed: 162 },
+          { time: 3.05, player: 'B2', shotType: 'DRIVE',      cx: 4.5, cy: 3.5,  h: 1.2, speed: 169 },
+          { time: 3.85, player: 'A2', shotType: 'LIFT',       cx: 4.3, cy: 9.4,  h: 0.8, speed: 106 },
+          { time: 5.25, player: 'B2', shotType: 'JUMP SMASH', cx: 4.6, cy: 1.5,  h: 2.6, speed: 251 },
+          { time: 5.95, player: 'A1', shotType: 'DROP',       cx: 1.6, cy: 11.2, h: 0.9, speed: 71 },
+          { time: 6.95, player: 'B1', shotType: 'LIFT',       cx: 2.1, cy: 4.9,  h: 0.7, speed: 103 },
+          { time: 8.35, player: 'A2', shotType: 'SMASH',      cx: 3.9, cy: 11.7, h: 2.3, speed: 237 },
+          { time: 9.05, player: 'B2', shotType: 'CLEAR',      cx: 4.8, cy: 2.2,  h: 1.4, speed: 121 },
+          { time: 10.5, player: 'A1', shotType: 'JUMP SMASH', cx: 2.3, cy: 10.6, h: 2.6, speed: 258 },
+        ];
+      } else if (scenarioKey === 'net_deception') {
+        state.isDoubles = false;
+        state.detectedCameraAngle = 'Góc sau sân (Broadcast)';
+        state.corners = [
+          { x: 0.30, y: 0.33 },
+          { x: 0.70, y: 0.33 },
+          { x: 0.87, y: 0.88 },
+          { x: 0.13, y: 0.88 }
+        ];
+        rallyPreset = [
+          { time: 0.4,  player: 'A1', shotType: 'DROP',       cx: 1.5, cy: 11.6, h: 2.0, speed: 74 },
+          { time: 1.35, player: 'B1', shotType: 'DROP',       cx: 4.5, cy: 4.9,  h: 0.8, speed: 58 },
+          { time: 2.25, player: 'A1', shotType: 'LIFT',       cx: 4.3, cy: 8.3,  h: 0.7, speed: 106 },
+          { time: 3.65, player: 'B1', shotType: 'DROP',       cx: 1.4, cy: 1.5,  h: 2.2, speed: 79 },
+          { time: 4.65, player: 'A1', shotType: 'DRIVE',      cx: 1.8, cy: 8.1,  h: 1.1, speed: 156 },
+          { time: 5.45, player: 'B1', shotType: 'CLEAR',      cx: 4.9, cy: 3.6,  h: 1.5, speed: 128 },
+          { time: 6.85, player: 'A1', shotType: 'JUMP SMASH', cx: 1.9, cy: 11.9, h: 2.6, speed: 252 },
+          { time: 7.45, player: 'B1', shotType: 'LIFT',       cx: 4.7, cy: 2.3,  h: 0.6, speed: 96 },
+          { time: 8.85, player: 'A1', shotType: 'DROP',       cx: 3.8, cy: 11.4, h: 2.1, speed: 71 },
+          { time: 9.85, player: 'B1', shotType: 'DRIVE',      cx: 2.1, cy: 5.0,  h: 1.0, speed: 148 },
+          { time: 10.65,player: 'A1', shotType: 'SMASH',      cx: 3.4, cy: 9.4,  h: 2.3, speed: 229 },
+        ];
+      } else {
+        state.isDoubles = false;
+        state.detectedCameraAngle = 'Góc sau sân (Broadcast)';
+        state.corners = [
+          { x: 0.30, y: 0.33 },
+          { x: 0.70, y: 0.33 },
+          { x: 0.87, y: 0.88 },
+          { x: 0.13, y: 0.88 }
+        ];
+        rallyPreset = [
+          { time: 0.4,  player: 'A1', shotType: 'LIFT',       cx: 1.4, cy: 11.8, h: 0.8, speed: 102 },
+          { time: 1.7,  player: 'B1', shotType: 'CLEAR',      cx: 4.8, cy: 1.6,  h: 2.2, speed: 121 },
+          { time: 3.1,  player: 'A1', shotType: 'DROP',       cx: 1.8, cy: 12.2, h: 2.1, speed: 72 },
+          { time: 4.1,  player: 'B1', shotType: 'LIFT',       cx: 4.2, cy: 5.2,  h: 0.7, speed: 98 },
+          { time: 5.5,  player: 'A1', shotType: 'JUMP SMASH', cx: 2.5, cy: 11.2, h: 2.6, speed: 246 },
+          { time: 6.15, player: 'B1', shotType: 'DRIVE',      cx: 4.9, cy: 2.8,  h: 1.1, speed: 154 },
+          { time: 6.95, player: 'A1', shotType: 'DRIVE',      cx: 1.6, cy: 9.5,  h: 1.3, speed: 162 },
+          { time: 7.75, player: 'B1', shotType: 'CLEAR',      cx: 4.6, cy: 3.2,  h: 1.6, speed: 118 },
+          { time: 9.1,  player: 'A1', shotType: 'SMASH',      cx: 3.2, cy: 11.9, h: 2.3, speed: 231 },
+          { time: 9.75, player: 'B1', shotType: 'DROP',       cx: 1.5, cy: 2.4,  h: 0.9, speed: 67 },
+          { time: 10.8, player: 'A1', shotType: 'JUMP SMASH', cx: 2.2, cy: 7.8,  h: 2.5, speed: 254 },
+        ];
+      }
+
+      if (state.requestedFormat === 'singles') state.isDoubles = false;
+      if (state.requestedFormat === 'doubles') state.isDoubles = true;
+
       updateHomographyMatrices();
+      updateFormatUI();
 
-      const demoCourtRally = [
-        { time: 0.4,  player: 'A', shotType: 'LIFT',       cx: 1.4, cy: 11.8, h: 0.8 },
-        { time: 1.7,  player: 'B', shotType: 'CLEAR',      cx: 4.8, cy: 1.6,  h: 2.2 },
-        { time: 3.1,  player: 'A', shotType: 'DROP',       cx: 1.8, cy: 12.2, h: 2.1 },
-        { time: 4.1,  player: 'B', shotType: 'LIFT',       cx: 4.2, cy: 5.2,  h: 0.7 },
-        { time: 5.5,  player: 'A', shotType: 'JUMP SMASH', cx: 2.5, cy: 11.2, h: 2.6 },
-        { time: 6.15, player: 'B', shotType: 'DRIVE',      cx: 4.9, cy: 2.8,  h: 1.1 },
-        { time: 6.95, player: 'A', shotType: 'DRIVE',      cx: 1.6, cy: 9.5,  h: 1.3 },
-        { time: 7.75, player: 'B', shotType: 'CLEAR',      cx: 4.6, cy: 3.2,  h: 1.6 },
-        { time: 9.1,  player: 'A', shotType: 'SMASH',      cx: 3.2, cy: 11.9, h: 2.3 },
-        { time: 9.75, player: 'B', shotType: 'DROP',       cx: 1.5, cy: 2.4,  h: 0.9 },
-        { time: 10.8, player: 'A', shotType: 'JUMP SMASH', cx: 2.2, cy: 7.8,  h: 2.5 },
-      ];
-
-      state.shots = demoCourtRally.map((item, idx) => {
+      state.shots = rallyPreset.map((item) => {
+        const mappedPlayer = !state.isDoubles
+          ? (item.player.startsWith('A') ? 'A1' : 'B1')
+          : item.player;
         const scr = applyHomography(state.H_courtToScreen, item.cx, item.cy);
         return {
-          id: Date.now() + idx,
           time: item.time,
-          player: item.player,
+          player: mappedPlayer,
           shotType: item.shotType,
           screenX: scr.x,
           screenY: scr.y - item.h * 28,
           courtX: item.cx,
           courtY: item.cy,
-          hitHeight: item.h,
-          manualSpeed: null,
-          speedKmh: 0
+          speedKmh: item.speed
         };
       });
 
-      recalculateAllShots();
-      setWorkflowMode('track');
+      renderTimelineMarkers();
+      updateSummaryMetrics();
       state.isPlaying = true;
       updatePlayButtonUI();
-      showToast('Đã nạp sân Demo 60fps & 11 nhịp cầu mẫu!', 'success');
     }
 
+    // --- RENDERING PIPELINE (60FPS BROADCAST CANVAS) ---
     function drawSyntheticDemoBackground(telemetry) {
       const bgGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
-      bgGrad.addColorStop(0, '#070d1c');
-      bgGrad.addColorStop(0.35, '#0d1930');
-      bgGrad.addColorStop(1, '#050a14');
+      bgGrad.addColorStop(0, '#070b14');
+      bgGrad.addColorStop(0.5, '#0b1424');
+      bgGrad.addColorStop(1, '#060912');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      for (let i = 0; i < 4; i++) {
-        const lx = CANVAS_W * (0.2 + i * 0.2);
-        const rad = ctx.createRadialGradient(lx, 40, 5, lx, 40, 260);
-        rad.addColorStop(0, 'rgba(0, 240, 255, 0.12)');
-        rad.addColorStop(1, 'rgba(0, 240, 255, 0)');
-        ctx.fillStyle = rad;
-        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-      }
+      const H = state.H_courtToScreen;
+      if (!H) return;
 
-      const p0 = applyHomography(state.H_courtToScreen, 0, 0);
-      const p1 = applyHomography(state.H_courtToScreen, COURT_WIDTH_M, 0);
-      const p2 = applyHomography(state.H_courtToScreen, COURT_WIDTH_M, COURT_LENGTH_M);
-      const p3 = applyHomography(state.H_courtToScreen, 0, COURT_LENGTH_M);
+      const c2s = (u, v) => applyHomography(H, u, v);
+
+      // Court Mat Surface (BWF Emerald)
+      const tl = c2s(0, 0);
+      const tr = c2s(COURT_WIDTH_M, 0);
+      const br = c2s(COURT_WIDTH_M, COURT_LENGTH_M);
+      const bl = c2s(0, COURT_LENGTH_M);
 
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y);
-      ctx.lineTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-      ctx.lineTo(p3.x, p3.y);
+      ctx.moveTo(tl.x, tl.y);
+      ctx.lineTo(tr.x, tr.y);
+      ctx.lineTo(br.x, br.y);
+      ctx.lineTo(bl.x, bl.y);
       ctx.closePath();
-      const courtGrad = ctx.createLinearGradient(0, p0.y, 0, p2.y);
-      courtGrad.addColorStop(0, '#0b5c4d');
-      courtGrad.addColorStop(1, '#0e7c66');
+
+      const courtGrad = ctx.createLinearGradient(tl.x, tl.y, bl.x, bl.y);
+      courtGrad.addColorStop(0, '#064e3b');
+      courtGrad.addColorStop(0.5, '#047857');
+      courtGrad.addColorStop(1, '#065f46');
       ctx.fillStyle = courtGrad;
       ctx.fill();
 
+      // Court Lines
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
-      const drawCourtLine = (x1, y1, x2, y2, width = 2) => {
-        const a = applyHomography(state.H_courtToScreen, x1, y1);
-        const b = applyHomography(state.H_courtToScreen, x2, y2);
+      const drawCourtLine = (u1, v1, u2, v2, w = 1.8) => {
+        const p1 = c2s(u1, v1);
+        const p2 = c2s(u2, v2);
+        ctx.lineWidth = w;
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.lineWidth = width;
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
         ctx.stroke();
       };
 
-      drawCourtLine(0.46, 0, 0.46, COURT_LENGTH_M, 1.8);
-      drawCourtLine(COURT_WIDTH_M - 0.46, 0, COURT_WIDTH_M - 0.46, COURT_LENGTH_M, 1.8);
-      drawCourtLine(0, 6.7 - 1.98, COURT_WIDTH_M, 6.7 - 1.98, 1.8);
-      drawCourtLine(0, 6.7 + 1.98, COURT_WIDTH_M, 6.7 + 1.98, 1.8);
-      drawCourtLine(COURT_WIDTH_M / 2, 0, COURT_WIDTH_M / 2, 6.7 - 1.98, 1.8);
-      drawCourtLine(COURT_WIDTH_M / 2, 6.7 + 1.98, COURT_WIDTH_M / 2, COURT_LENGTH_M, 1.8);
-      drawCourtLine(0, 0.76, COURT_WIDTH_M, 0.76, 1.8);
-      drawCourtLine(0, COURT_LENGTH_M - 0.76, COURT_WIDTH_M, COURT_LENGTH_M - 0.76, 1.8);
+      // Singles sidelines (0.46m from outer doubles sidelines)
+      drawCourtLine(0.46, 0, 0.46, COURT_LENGTH_M);
+      drawCourtLine(COURT_WIDTH_M - 0.46, 0, COURT_WIDTH_M - 0.46, COURT_LENGTH_M);
 
-      const netL = applyHomography(state.H_courtToScreen, -0.3, 6.7);
-      const netR = applyHomography(state.H_courtToScreen, COURT_WIDTH_M + 0.3, 6.7);
+      // Short service lines (1.98m from net at 6.7m)
+      drawCourtLine(0, 6.7 - 1.98, COURT_WIDTH_M, 6.7 - 1.98);
+      drawCourtLine(0, 6.7 + 1.98, COURT_WIDTH_M, 6.7 + 1.98);
+
+      // Doubles long service lines (0.76m from back boundary)
+      drawCourtLine(0, 0.76, COURT_WIDTH_M, 0.76);
+      drawCourtLine(0, COURT_LENGTH_M - 0.76, COURT_WIDTH_M, COURT_LENGTH_M - 0.76);
+
+      // Center lines
+      drawCourtLine(COURT_WIDTH_M / 2, 0, COURT_WIDTH_M / 2, 6.7 - 1.98);
+      drawCourtLine(COURT_WIDTH_M / 2, 6.7 + 1.98, COURT_WIDTH_M / 2, COURT_LENGTH_M);
+
+      // Net Line
+      const netL = c2s(-0.25, 6.7);
+      const netR = c2s(COURT_WIDTH_M + 0.25, 6.7);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 28;
+      ctx.lineWidth = 18;
       ctx.beginPath();
-      ctx.moveTo(netL.x, netL.y - 16);
-      ctx.lineTo(netR.x, netR.y - 16);
+      ctx.moveTo(netL.x, netL.y - 12);
+      ctx.lineTo(netR.x, netR.y - 12);
       ctx.stroke();
 
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(netL.x, netL.y - 30);
-      ctx.lineTo(netR.x, netR.y - 30);
+      ctx.moveTo(netL.x, netL.y - 21);
+      ctx.lineTo(netR.x, netR.y - 21);
       ctx.stroke();
 
-      const drawPlayerAvatar = (courtPos, color) => {
-        const scr = applyHomography(state.H_courtToScreen, courtPos.x, courtPos.y);
-        const scale = 0.65 + (courtPos.y / COURT_LENGTH_M) * 0.55;
+      // Player Silhouettes (sorted back-to-front by court Y for proper perspective depth)
+      const sortedPlayers = [...telemetry.players].sort((a, b) => a.courtPos.y - b.courtPos.y);
+      sortedPlayers.forEach(p => {
+        const scr = applyHomography(state.H_courtToScreen, p.courtPos.x, p.courtPos.y);
+        const scale = 0.65 + (p.courtPos.y / COURT_LENGTH_M) * 0.55;
         ctx.save();
         ctx.translate(scr.x, scr.y);
         ctx.scale(scale, scale);
-        ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = color;
+        ctx.fillStyle = '#182236';
+        ctx.strokeStyle = p.color;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.roundRect(-14, -75, 28, 42, 8);
@@ -772,97 +1314,108 @@
         ctx.moveTo(7, -33);  ctx.lineTo(11, 0);
         ctx.stroke();
         ctx.restore();
-      };
-
-      drawPlayerAvatar(telemetry.posBCourt, '#ffaa00');
-      drawPlayerAvatar(telemetry.posACourt, '#00f0ff');
+      });
       ctx.restore();
     }
 
-    function drawCalibrationOverlay() {
+    function drawOptionalCalibrationOverlay() {
+      if (!state.showCalibrateOverlay) return;
       ctx.save();
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([6, 4]);
-
-      for (let i = 0; i <= 4; i++) {
-        const x = (COURT_WIDTH_M / 4) * i;
-        const pStart = applyHomography(state.H_courtToScreen, x, 0);
-        const pEnd = applyHomography(state.H_courtToScreen, x, COURT_LENGTH_M);
-        ctx.beginPath();
-        ctx.moveTo(pStart.x, pStart.y);
-        ctx.lineTo(pEnd.x, pEnd.y);
-        ctx.stroke();
-      }
-      for (let j = 0; j <= 8; j++) {
-        const y = (COURT_LENGTH_M / 8) * j;
-        const pStart = applyHomography(state.H_courtToScreen, 0, y);
-        const pEnd = applyHomography(state.H_courtToScreen, COURT_WIDTH_M, y);
-        ctx.beginPath();
-        ctx.moveTo(pStart.x, pStart.y);
-        ctx.lineTo(pEnd.x, pEnd.y);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-
       ctx.strokeStyle = '#00f0ff';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
       ctx.beginPath();
       state.corners.forEach((c, idx) => {
-        const px = c.x * CANVAS_W;
-        const py = c.y * CANVAS_H;
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        const x = c.x * CANVAS_W;
+        const y = c.y * CANVAS_H;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       });
       ctx.closePath();
       ctx.stroke();
+      ctx.setLineDash([]);
 
+      const labels = ['TL', 'TR', 'BR', 'BL'];
       state.corners.forEach((c, idx) => {
-        const px = c.x * CANVAS_W;
-        const py = c.y * CANVAS_H;
-        const isDragging = state.draggingCornerIndex === idx;
-
+        const x = c.x * CANVAS_W;
+        const y = c.y * CANVAS_H;
+        ctx.fillStyle = '#050811';
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(px, py, isDragging ? 16 : 12, 0, Math.PI * 2);
-        ctx.fillStyle = isDragging ? 'rgba(255, 170, 0, 0.35)' : 'rgba(0, 240, 255, 0.25)';
+        ctx.arc(x, y, 12, 0, Math.PI * 2);
         ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = isDragging ? '#ffaa00' : '#00f0ff';
         ctx.stroke();
 
-        ctx.beginPath();
-        ctx.arc(px, py, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-
-        const labelText = `Góc ${idx + 1}`;
-        ctx.font = '700 13px "Be Vietnam Pro", Inter, sans-serif';
-        const lw = ctx.measureText(labelText).width + 14;
-        ctx.fillStyle = 'rgba(6, 11, 25, 0.88)';
-        ctx.beginPath();
-        ctx.roundRect(px + 14, py - 11, lw, 22, 6);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'left';
-        ctx.fillText(labelText, px + 21, py + 4);
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(labels[idx], x, y + 3.5);
       });
       ctx.restore();
     }
 
-    function drawPlayerRings(telemetry) {
-      if (!state.showPlayerHUD) return;
+    // Draw Doubles Tactical Link Lines between teammates on court
+    function drawDoublesTacticalLinks(telemetry) {
+      if (!state.isDoubles || !state.showTacticalLinks || telemetry.players.length < 4) return;
 
-      const drawRing = (courtPos, color, name, sta) => {
-        const scr = applyHomography(state.H_courtToScreen, courtPos.x, courtPos.y);
-        const perspectiveScale = 0.55 + (courtPos.y / COURT_LENGTH_M) * 0.55;
-        const rx = 44 * perspectiveScale;
-        const ry = 16 * perspectiveScale;
+      const drawPairLink = (p1, p2, formation) => {
+        const s1 = applyHomography(state.H_courtToScreen, p1.courtPos.x, p1.courtPos.y);
+        const s2 = applyHomography(state.H_courtToScreen, p2.courtPos.x, p2.courtPos.y);
 
         ctx.save();
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 16;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = formation.color;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Midpoint Formation Pill
+        const mx = (s1.x + s2.x) * 0.5;
+        const my = (s1.y + s2.y) * 0.5;
+        const label = formation.shortLabel;
+        ctx.globalAlpha = 0.92;
+        ctx.font = '700 10px "Be Vietnam Pro", sans-serif';
+        const tw = ctx.measureText(label).width + 16;
+
+        ctx.fillStyle = 'rgba(5, 8, 17, 0.88)';
+        ctx.strokeStyle = formation.color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(mx - tw / 2, my - 10, tw, 20, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = formation.color;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, mx, my + 3.5);
+        ctx.restore();
+      };
+
+      drawPairLink(telemetry.players[0], telemetry.players[1], telemetry.formations.A);
+      drawPairLink(telemetry.players[2], telemetry.players[3], telemetry.formations.B);
+    }
+
+    function drawPlayerRings(telemetry) {
+      const sortedPlayers = [...telemetry.players].sort((a, b) => a.courtPos.y - b.courtPos.y);
+      const activeHitter = telemetry.currentShot ? telemetry.currentShot.player : null;
+
+      sortedPlayers.forEach(p => {
+        const scr = applyHomography(state.H_courtToScreen, p.courtPos.x, p.courtPos.y);
+        const perspectiveScale = 0.55 + (p.courtPos.y / COURT_LENGTH_M) * 0.55;
+        const rx = 42 * perspectiveScale;
+        const ry = 15 * perspectiveScale;
+        const isStriker = p.key === activeHitter;
+
+        ctx.save();
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = isStriker ? 24 : 14;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = isStriker ? 3.8 : 2.6;
         ctx.beginPath();
         ctx.ellipse(scr.x, scr.y, rx, ry, 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -875,326 +1428,318 @@
         ctx.setLineDash([]);
         ctx.shadowBlur = 0;
 
-        const tagY = scr.y - 114 * perspectiveScale;
-        const tagW = 148;
-        const tagH = 26;
-        ctx.fillStyle = 'rgba(6, 11, 25, 0.88)';
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
+        const tagY = scr.y - 112 * perspectiveScale;
+        const tagW = 152;
+        const tagH = 25;
+        ctx.fillStyle = isStriker ? 'rgba(12, 22, 42, 0.94)' : 'rgba(5, 8, 17, 0.88)';
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = isStriker ? 2 : 1.4;
         ctx.beginPath();
         ctx.roundRect(scr.x - tagW / 2, tagY, tagW, tagH, 6);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = '700 13px "Be Vietnam Pro", Inter, sans-serif';
+        ctx.font = '700 11.5px "Be Vietnam Pro", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(name.slice(0, 11), scr.x - tagW / 2 + 10, tagY + 17);
+        ctx.fillText(p.name.slice(0, 11), scr.x - tagW / 2 + 9, tagY + 17);
 
-        ctx.fillStyle = color;
-        ctx.font = '700 13px "JetBrains Mono", monospace';
+        ctx.fillStyle = p.color;
+        ctx.font = '700 11.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'right';
-        ctx.fillText(`${sta}%`, scr.x + tagW / 2 - 10, tagY + 17);
-
+        ctx.fillText(`${p.sta}%`, scr.x + tagW / 2 - 9, tagY + 17);
         ctx.restore();
-      };
-
-      drawRing(telemetry.posACourt, '#00f0ff', state.playerAName, telemetry.staA);
-      drawRing(telemetry.posBCourt, '#ffaa00', state.playerBName, telemetry.staB);
+      });
     }
 
     function drawShuttleTrajectory(telemetry) {
-      if (!state.showTrajectory || !telemetry.currentShot) return;
+      if (!telemetry.currentShot) return;
 
       const s0 = telemetry.currentShot;
       const s1 = telemetry.nextShot;
-      const shotDef = SHOT_TYPES.find(s => s.id === s0.shotType) || SHOT_TYPES[0];
-      const color = shotDef.color;
+      const style = SHOT_PALETTE[s0.shotType] || SHOT_PALETTE['CLEAR'];
+      const color = style.color;
 
       const p0 = { x: s0.screenX, y: s0.screenY };
+      const isTeamA = s0.player.startsWith('A');
       const p2 = s1
         ? { x: s1.screenX, y: s1.screenY }
-        : { x: p0.x + (s0.player === 'A' ? 180 : -180), y: p0.y + 40 };
+        : { x: p0.x + (isTeamA ? 180 : -180), y: p0.y + 40 };
 
       const midX = (p0.x + p2.x) * 0.5;
-      const midY = Math.min(p0.y, p2.y) - shotDef.arcHeight;
-      const p1 = { x: midX, y: Math.max(30, midY) };
+      const midY = Math.min(p0.y, p2.y) - style.arcHeight;
+      const p1 = { x: midX, y: midY };
 
-      const uMax = telemetry.segmentProgress;
-      const steps = 36;
+      const getBezierPt = (u) => {
+        const inv = 1 - u;
+        return {
+          x: inv * inv * p0.x + 2 * inv * u * p1.x + u * u * p2.x,
+          y: inv * inv * p0.y + 2 * inv * u * p1.y + u * u * p2.y
+        };
+      };
+
+      const prog = telemetry.segmentProgress;
 
       ctx.save();
-      ctx.lineCap = 'round';
-
-      if (uMax > 0.01) {
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 18;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 4.5;
-
-        ctx.beginPath();
-        for (let i = 0; i <= steps; i++) {
-          const t = (i / steps) * uMax;
-          const invT = 1 - t;
-          const bx = invT * invT * p0.x + 2 * invT * t * p1.x + t * t * p2.x;
-          const by = invT * invT * p0.y + 2 * invT * t * p1.y + t * t * p2.y;
-          if (i === 0) ctx.moveTo(bx, by);
-          else ctx.lineTo(bx, by);
-        }
-        ctx.stroke();
-
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-
-        const invU = 1 - uMax;
-        const headX = invU * invU * p0.x + 2 * invU * uMax * p1.x + uMax * uMax * p2.x;
-        const headY = invU * invU * p0.y + 2 * invU * uMax * p1.y + uMax * uMax * p2.y;
-
-        ctx.beginPath();
-        ctx.arc(headX, headY, 7, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 20;
-        ctx.fill();
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(headX, headY, 13, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      ctx.shadowBlur = 10;
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
       ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
       ctx.beginPath();
-      ctx.arc(p0.x, p0.y, 10, 0, Math.PI * 2);
+      ctx.moveTo(p0.x, p0.y);
+      ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
       ctx.stroke();
+      ctx.setLineDash([]);
 
-      const badgeText = `${s0.shotType} • ${s0.speedKmh} KM/H`;
-      ctx.font = '700 13px "Be Vietnam Pro", Inter, sans-serif';
-      const textW = ctx.measureText(badgeText).width;
-      const badgeW = textW + 24;
-      const badgeH = 28;
-      const bx = Math.max(16, Math.min(CANVAS_W - badgeW - 16, p0.x - badgeW / 2));
-      const by = Math.max(98, p0.y - 42);
-
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(6, 11, 25, 0.92)';
+      const steps = 28;
+      const maxStep = Math.max(1, Math.floor(steps * prog));
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 16;
       ctx.strokeStyle = color;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.roundRect(bx, by, badgeW, badgeH, 7);
-      ctx.fill();
+      for (let i = 0; i <= maxStep; i++) {
+        const pt = getBezierPt((i / steps) * prog);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
       ctx.stroke();
 
-      ctx.fillStyle = color;
-      ctx.textAlign = 'center';
-      ctx.fillText(badgeText, bx + badgeW / 2, by + 18);
+      const head = getBezierPt(prog);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, 6, 0, Math.PI * 2);
+      ctx.fill();
 
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, 12, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
 
     function drawHUDPanels(telemetry) {
       ctx.save();
 
-      if (state.showTopStats) {
-        const panelW = 570;
-        const panelH = 72;
-        const startX = (CANVAS_W - panelW) / 2;
-        const startY = 16;
+      // 1. BOTTOM TELEMETRY BAR (RALLY, TIME, HITTER, SHOT TYPE, SHUTTLE SPEED)
+      const barW = 790;
+      const barH = 54;
+      const barX = (CANVAS_W - barW) / 2;
+      const barY = CANVAS_H - barH - 18;
 
-        ctx.fillStyle = 'rgba(8, 14, 30, 0.88)';
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(startX, startY, panelW, panelH, 12);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-        ctx.beginPath();
-        ctx.moveTo(startX + panelW / 3, startY + 12);
-        ctx.lineTo(startX + panelW / 3, startY + panelH - 12);
-        ctx.moveTo(startX + (panelW * 2) / 3, startY + 12);
-        ctx.lineTo(startX + (panelW * 2) / 3, startY + panelH - 12);
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '700 11px "Be Vietnam Pro", Inter, sans-serif';
-        ctx.fillText('RALLY TIME', startX + panelW / 6, startY + 22);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 23px "JetBrains Mono", monospace';
-        ctx.fillText(`${telemetry.rallyElapsed.toFixed(2)}s`, startX + panelW / 6, startY + 52);
-
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '700 11px "Be Vietnam Pro", Inter, sans-serif';
-        ctx.fillText('RALLY COUNT', startX + panelW / 2, startY + 22);
-        ctx.fillStyle = '#00f0ff';
-        ctx.font = '800 23px "JetBrains Mono", monospace';
-        ctx.fillText(`${telemetry.rallyCount} SHOT`, startX + panelW / 2, startY + 52);
-
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '700 11px "Be Vietnam Pro", Inter, sans-serif';
-        ctx.fillText('SHOT SPEED', startX + (panelW * 5) / 6, startY + 22);
-        ctx.fillStyle = telemetry.lastSpeed >= 180 ? '#ffaa00' : '#10b981';
-        ctx.font = '800 23px "JetBrains Mono", monospace';
-        ctx.fillText(telemetry.lastSpeed > 0 ? `${telemetry.lastSpeed} KM/H` : '-- KM/H', startX + (panelW * 5) / 6, startY + 52);
-
-        if (telemetry.currentShot && (telemetry.currentShot.shotType.includes('SMASH') || telemetry.rallyCount >= 8)) {
-          const subText = telemetry.currentShot.shotType.includes('SMASH')
-            ? `⚡ ${telemetry.currentShot.shotType}: ${telemetry.lastSpeed} KM/H`
-            : `🔥 INTENSE RALLY: ${telemetry.rallyCount} SHOTS`;
-          const subW = 300;
-          const subX = (CANVAS_W - subW) / 2;
-          const subY = startY + panelH + 8;
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-          ctx.strokeStyle = 'rgba(255, 170, 0, 0.55)';
-          ctx.beginPath();
-          ctx.roundRect(subX, subY, subW, 25, 7);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffaa00';
-          ctx.font = '700 12px "Be Vietnam Pro", Inter, sans-serif';
-          ctx.fillText(subText, CANVAS_W / 2, subY + 17);
-        }
-      }
-
-      if (state.showPlayerHUD) {
-        const lx = 18;
-        const ly = 16;
-        const lw = 272;
-        const lh = 104;
-
-        ctx.fillStyle = 'rgba(8, 14, 30, 0.88)';
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(lx, ly, lw, lh, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '700 11px "Be Vietnam Pro", Inter, sans-serif';
-        ctx.fillText('VẬN ĐỘNG VIÊN', lx + 14, ly + 20);
-        ctx.fillText('DI CHUYỂN', lx + 145, ly + 20);
-        ctx.fillText('THỂ LỰC', lx + 215, ly + 20);
-
-        ctx.fillStyle = '#00f0ff';
-        ctx.fillRect(lx + 14, ly + 33, 4, 24);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 14px "Be Vietnam Pro", Inter, sans-serif';
-        ctx.fillText(state.playerAName.slice(0, 12), lx + 25, ly + 50);
-        ctx.font = '700 13px "JetBrains Mono", monospace';
-        ctx.fillText(`${telemetry.moveA}m`, lx + 145, ly + 50);
-        ctx.fillStyle = '#00f0ff';
-        ctx.fillText(`${telemetry.staA}%`, lx + 215, ly + 50);
-
-        ctx.fillStyle = '#ffaa00';
-        ctx.fillRect(lx + 14, ly + 67, 4, 24);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 14px "Be Vietnam Pro", Inter, sans-serif';
-        ctx.fillText(state.playerBName.slice(0, 12), lx + 25, ly + 84);
-        ctx.font = '700 13px "JetBrains Mono", monospace';
-        ctx.fillText(`${telemetry.moveB}m`, lx + 145, ly + 84);
-        ctx.fillStyle = '#ffaa00';
-        ctx.fillText(`${telemetry.staB}%`, lx + 215, ly + 84);
-      }
-
-      const rx = CANVAS_W - 175;
-      const ry = 16;
-
-      ctx.fillStyle = 'rgba(8, 14, 30, 0.88)';
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
-      ctx.lineWidth = 1.4;
+      ctx.fillStyle = 'rgba(5, 8, 17, 0.90)';
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.roundRect(CANVAS_W - 255, ry, 237, 28, 7);
+      ctx.roundRect(barX, barY, barW, barH, 14);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(CANVAS_W - 239, ry + 14, 4.5, 0, Math.PI * 2);
-      ctx.fill();
+      const activeShot = telemetry.currentShot;
+      const shotTypeLabel = activeShot ? activeShot.shotType : 'READY';
+      const shotColor = activeShot ? (SHOT_PALETTE[activeShot.shotType]?.color || '#00f0ff') : '#94a3b8';
+      const hitterKey = activeShot ? activeShot.player : '--';
+      const hitterColor = PLAYER_COLORS[hitterKey] || '#00f0ff';
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 12px "Be Vietnam Pro", Inter, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(state.hudTitle.slice(0, 24), CANVAS_W - 226, ry + 18);
+      const cols = [
+        { label: 'NHỊP CẦU', value: `${telemetry.rallyCount} LẦN`, color: '#ffffff' },
+        { label: 'THỜI GIAN', value: `${telemetry.rallyElapsed.toFixed(1)}s`, color: '#00f0ff' },
+        { label: 'NGƯỜI ĐÁNH', value: activeShot ? `${hitterKey} • ${state.playerNames[hitterKey].slice(0, 8)}` : '--', color: hitterColor },
+        { label: 'LOẠI CÚ ĐÁNH', value: shotTypeLabel, color: shotColor },
+        { label: 'TỐC ĐỘ CẦU', value: `${telemetry.lastSpeed} KM/H`, color: telemetry.lastSpeed >= 220 ? '#ff3b5c' : '#ffaa00' }
+      ];
 
-      if (state.showTacticalMap) {
-        const mapBoxW = 157;
-        const mapBoxH = 245;
-        const mapBoxY = ry + 36;
-
-        ctx.fillStyle = 'rgba(8, 14, 30, 0.88)';
-        ctx.strokeStyle = 'rgba(168, 85, 247, 0.5)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(rx, mapBoxY, mapBoxW, mapBoxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#d8b4fe';
-        ctx.font = '700 11px "Be Vietnam Pro", Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('TACTICAL MAP', rx + mapBoxW / 2, mapBoxY + 18);
-
-        const mcX = rx + 28;
-        const mcY = mapBoxY + 28;
-        const mcW = 100;
-        const mcH = 198;
-
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-        ctx.lineWidth = 1.2;
-        ctx.fillRect(mcX, mcY, mcW, mcH);
-        ctx.strokeRect(mcX, mcY, mcW, mcH);
-
-        ctx.beginPath();
-        ctx.moveTo(mcX, mcY + mcH / 2);
-        ctx.lineTo(mcX + mcW, mcY + mcH / 2);
-        ctx.moveTo(mcX + mcW / 2, mcY);
-        ctx.lineTo(mcX + mcW / 2, mcY + mcH);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.stroke();
-
-        const toMiniMap = (cx, cy) => ({
-          x: mcX + (Math.max(0, Math.min(COURT_WIDTH_M, cx)) / COURT_WIDTH_M) * mcW,
-          y: mcY + (Math.max(0, Math.min(COURT_LENGTH_M, cy)) / COURT_LENGTH_M) * mcH
-        });
-
-        const recentShots = state.shots.filter(s => s.time <= state.currentTime).slice(-4);
-        if (recentShots.length > 1) {
-          ctx.strokeStyle = 'rgba(0, 240, 255, 0.65)';
-          ctx.lineWidth = 1.5;
+      const colW = barW / cols.length;
+      cols.forEach((c, idx) => {
+        const cx = barX + idx * colW + colW / 2;
+        if (idx > 0) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+          ctx.lineWidth = 1;
           ctx.beginPath();
-          recentShots.forEach((s, i) => {
-            const mp = toMiniMap(s.courtX, s.courtY);
-            if (i === 0) ctx.moveTo(mp.x, mp.y);
-            else ctx.lineTo(mp.x, mp.y);
-          });
+          ctx.moveTo(barX + idx * colW, barY + 10);
+          ctx.lineTo(barX + idx * colW, barY + barH - 10);
           ctx.stroke();
         }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 10px "Be Vietnam Pro", sans-serif';
+        ctx.fillText(c.label, cx, barY + 19);
 
-        const mpB = toMiniMap(telemetry.posBCourt.x, telemetry.posBCourt.y);
-        ctx.fillStyle = '#ffaa00';
-        ctx.beginPath();
-        ctx.arc(mpB.x, mpB.y, 5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = c.color;
+        ctx.font = '800 14px "JetBrains Mono", monospace';
+        ctx.fillText(c.value, cx, barY + 41);
+      });
 
-        const mpA = toMiniMap(telemetry.posACourt.x, telemetry.posACourt.y);
-        ctx.fillStyle = '#00f0ff';
+      // 2. TOP LEFT: ADAPTIVE PLAYERS MOVEMENT, STAMINA & DOUBLES TEAM FORMATION CARD
+      const lx = 18;
+      const ly = 16;
+      const lw = 310;
+      const rowH = 31;
+      const extraDoublesFooter = state.isDoubles ? 54 : 0;
+      const lh = 34 + telemetry.players.length * rowH + extraDoublesFooter;
+
+      ctx.fillStyle = 'rgba(5, 8, 17, 0.88)';
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, lw, lh, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
+      ctx.fillText(state.isDoubles ? 'ĐÁNH ĐÔI (4P)' : 'ĐÁNH ĐƠN (2P)', lx + 14, ly + 20);
+      ctx.fillText('DI CHUYỂN', lx + 168, ly + 20);
+      ctx.fillText('THỂ LỰC', lx + 244, ly + 20);
+
+      telemetry.players.forEach((p, idx) => {
+        const ryRow = ly + 31 + idx * rowH;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(lx + 14, ryRow, 4, 21);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 12.5px "Be Vietnam Pro", sans-serif';
+        ctx.fillText(`${p.key}: ${p.name.slice(0, 10)}`, lx + 24, ryRow + 15);
+
+        ctx.font = '700 12.5px "JetBrains Mono", monospace';
+        ctx.fillText(`${p.move}m`, lx + 168, ryRow + 15);
+
+        ctx.fillStyle = p.color;
+        ctx.fillText(`${p.sta}%`, lx + 244, ryRow + 15);
+      });
+
+      // Doubles Team Tactical Formation Status Rows (Team A vs Team B)
+      if (state.isDoubles && telemetry.formations) {
+        const fy = ly + 33 + telemetry.players.length * rowH;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(mpA.x, mpA.y, 5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(lx + 14, fy);
+        ctx.lineTo(lx + lw - 14, fy);
+        ctx.stroke();
+
+        const fA = telemetry.formations.A;
+        const fB = telemetry.formations.B;
+
+        ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('ĐỘI A:', lx + 14, fy + 18);
+        ctx.fillStyle = fA.color;
+        ctx.fillText(fA.label, lx + 64, fy + 18);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('ĐỘI B:', lx + 14, fy + 38);
+        ctx.fillStyle = fB.color;
+        ctx.fillText(fB.label, lx + 64, fy + 38);
+
+        // Update live summary strip in HTML UI
+        const sumEl = document.getElementById('summaryFormationText');
+        if (sumEl) sumEl.textContent = `A: ${fA.shortLabel} • B: ${fB.shortLabel}`;
       }
+
+      // 3. TOP RIGHT: VAR BADGE + 2D TACTICAL MINIMAP
+      const rxBox = CANVAS_W - 196;
+      const ryBox = 16;
+      const rwBox = 178;
+      const rhBox = 286;
+
+      ctx.fillStyle = 'rgba(5, 8, 17, 0.88)';
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(rxBox, ryBox, rwBox, rhBox, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillText(state.hudTitle.slice(0, 24), rxBox + rwBox / 2, ryBox + 19);
+
+      // 2D Court Geometry inside Minimap
+      const mapX = rxBox + 28;
+      const mapY = ryBox + 32;
+      const mapW = 122;
+      const mapH = 236;
+
+      const toMiniMap = (cx, cy) => ({
+        x: mapX + (Math.max(0, Math.min(COURT_WIDTH_M, cx)) / COURT_WIDTH_M) * mapW,
+        y: mapY + (Math.max(0, Math.min(COURT_LENGTH_M, cy)) / COURT_LENGTH_M) * mapH
+      });
+
+      ctx.fillStyle = 'rgba(6, 95, 70, 0.45)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(mapX, mapY, mapW, mapH);
+      ctx.strokeRect(mapX, mapY, mapW, mapH);
+
+      // Singles sidelines & center lines on Minimap
+      const sOff = (0.46 / COURT_WIDTH_M) * mapW;
+      const shortSrv = (1.98 / COURT_LENGTH_M) * mapH;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(mapX + sOff, mapY); ctx.lineTo(mapX + sOff, mapY + mapH);
+      ctx.moveTo(mapX + mapW - sOff, mapY); ctx.lineTo(mapX + mapW - sOff, mapY + mapH);
+      ctx.moveTo(mapX, mapY + mapH / 2 - shortSrv); ctx.lineTo(mapX + mapW, mapY + mapH / 2 - shortSrv);
+      ctx.moveTo(mapX, mapY + mapH / 2 + shortSrv); ctx.lineTo(mapX + mapW, mapY + mapH / 2 + shortSrv);
+      ctx.moveTo(mapX + mapW / 2, mapY); ctx.lineTo(mapX + mapW / 2, mapY + mapH / 2 - shortSrv);
+      ctx.moveTo(mapX + mapW / 2, mapY + mapH / 2 + shortSrv); ctx.lineTo(mapX + mapW / 2, mapY + mapH);
+      ctx.stroke();
+
+      // Net line on Minimap
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(mapX - 4, mapY + mapH / 2);
+      ctx.lineTo(mapX + mapW + 4, mapY + mapH / 2);
+      ctx.stroke();
+
+      // Doubles Tactical Pair Links on 2D Minimap
+      if (state.isDoubles && telemetry.players.length >= 4 && telemetry.formations) {
+        const drawMiniLink = (p1, p2, col) => {
+          const m1 = toMiniMap(p1.courtPos.x, p1.courtPos.y);
+          const m2 = toMiniMap(p2.courtPos.x, p2.courtPos.y);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(m1.x, m1.y);
+          ctx.lineTo(m2.x, m2.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        };
+        drawMiniLink(telemetry.players[0], telemetry.players[1], telemetry.formations.A.color);
+        drawMiniLink(telemetry.players[2], telemetry.players[3], telemetry.formations.B.color);
+      }
+
+      // Recent Shuttle Path on Minimap
+      const recentShots = state.shots.filter(s => s.time <= state.currentTime).slice(-4);
+      if (recentShots.length > 1) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        recentShots.forEach((s, i) => {
+          const mp = toMiniMap(s.courtX, s.courtY);
+          if (i === 0) ctx.moveTo(mp.x, mp.y);
+          else ctx.lineTo(mp.x, mp.y);
+        });
+        ctx.stroke();
+      }
+
+      // Draw all 2 or 4 players on Tactical Minimap
+      telemetry.players.forEach(p => {
+        const mp = toMiniMap(p.courtPos.x, p.courtPos.y);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(mp.x, mp.y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#050811';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      });
 
       ctx.restore();
     }
@@ -1212,39 +1757,18 @@
         const offsetX = (CANVAS_W - drawW) / 2;
         const offsetY = (CANVAS_H - drawH) / 2;
 
-        ctx.fillStyle = '#040711';
+        ctx.fillStyle = '#03050a';
         ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
         ctx.drawImage(videoEl, offsetX, offsetY, drawW, drawH);
       } else {
         drawSyntheticDemoBackground(telemetry);
       }
 
-      if (state.mode === 'calibrate') {
-        drawCalibrationOverlay();
-      }
-
+      drawOptionalCalibrationOverlay();
+      drawDoublesTacticalLinks(telemetry);
       drawPlayerRings(telemetry);
       drawShuttleTrajectory(telemetry);
       drawHUDPanels(telemetry);
-
-      if (state.mode === 'track') {
-        ctx.save();
-        state.shots.forEach((s, idx) => {
-          const isCurrent = Math.abs(s.time - state.currentTime) < 0.35;
-          ctx.beginPath();
-          ctx.arc(s.screenX, s.screenY, isCurrent ? 7.5 : 5, 0, Math.PI * 2);
-          ctx.fillStyle = s.player === 'A' ? '#00f0ff' : '#ffaa00';
-          ctx.fill();
-          ctx.strokeStyle = '#060b19';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '700 12px "JetBrains Mono", monospace';
-          ctx.fillText(`#${idx + 1}`, s.screenX + 9, s.screenY - 6);
-        });
-        ctx.restore();
-      }
     }
 
     function mainLoop(timestamp) {
@@ -1252,7 +1776,7 @@
       const dtSec = Math.min((timestamp - state.lastFrameTimestamp) / 1000, 0.1);
       state.lastFrameTimestamp = timestamp;
 
-      if (state.isPlaying) {
+      if (state.isPlaying && !state.isScanning) {
         if (state.sourceType === 'video' && !videoEl.paused) {
           state.currentTime = videoEl.currentTime;
           if (videoEl.ended) {
@@ -1278,90 +1802,52 @@
         currentTimeLabel.textContent = formatTime(state.currentTime);
       }
 
-      renderFrame();
+      if (!state.isScanning) {
+        renderFrame();
+      }
       requestAnimationFrame(mainLoop);
     }
 
+    // --- CALIBRATION CORNER DRAG HANDLERS ---
     function getCanvasCoords(evt) {
       const rect = canvas.getBoundingClientRect();
-      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
       return {
-        x: ((clientX - rect.left) / rect.width) * CANVAS_W,
-        y: ((clientY - rect.top) / rect.height) * CANVAS_H
+        x: ((evt.clientX - rect.left) / rect.width) * CANVAS_W,
+        y: ((evt.clientY - rect.top) / rect.height) * CANVAS_H
       };
     }
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (!state.showCalibrateOverlay) return;
       const pos = getCanvasCoords(e);
-
-      if (state.mode === 'calibrate') {
-        let closestIdx = -1;
-        let minDist = 36;
-        state.corners.forEach((c, idx) => {
-          const dist = Math.hypot(c.x * CANVAS_W - pos.x, c.y * CANVAS_H - pos.y);
-          if (dist < minDist) {
-            minDist = dist;
-            closestIdx = idx;
-          }
-        });
-        if (closestIdx !== -1) {
-          state.draggingCornerIndex = closestIdx;
-          canvas.setPointerCapture(e.pointerId);
+      let closestIdx = -1;
+      let minDist = 36;
+      state.corners.forEach((c, idx) => {
+        const dist = Math.hypot(c.x * CANVAS_W - pos.x, c.y * CANVAS_H - pos.y);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
         }
-      } else if (state.mode === 'track') {
-        const courtPos = applyHomography(state.H_screenToCourt, pos.x, pos.y);
-        const manualVal = parseFloat(document.getElementById('manualSpeedInput').value);
-        const hitHeight = parseFloat(document.getElementById('hitHeightSelect').value) || 2.1;
-        const shotId = Date.now() + Math.random();
-        const shotTime = Number(state.currentTime.toFixed(2));
-        const isAppendedAtEnd = state.shots.every(s => s.time <= shotTime);
-
-        const newShot = {
-          id: shotId,
-          time: shotTime,
-          player: state.activePlayer,
-          shotType: state.activeShotType,
-          screenX: pos.x,
-          screenY: pos.y,
-          courtX: courtPos.x,
-          courtY: courtPos.y,
-          hitHeight,
-          manualSpeed: !isNaN(manualVal) && manualVal > 0 ? manualVal : null,
-          speedKmh: 0
-        };
-
-        if (state.shots.length === 0 && state.rallyStartTime === 0) {
-          state.rallyStartTime = Math.max(0, newShot.time - 0.2);
-        }
-
-        state.shots.push(newShot);
-        document.getElementById('manualSpeedInput').value = '';
-
-        if (isAppendedAtEnd) {
-          setActivePlayer(state.activePlayer === 'A' ? 'B' : 'A');
-        }
-
-        recalculateAllShots();
-        const sortedIndex = state.shots.findIndex(s => s.id === shotId);
-        showToast(`Đã chấm #${sortedIndex + 1}: ${newShot.shotType} (${newShot.speedKmh} km/h)`, 'success');
+      });
+      if (closestIdx !== -1) {
+        state.draggingCornerIndex = closestIdx;
+        canvas.setPointerCapture(e.pointerId);
       }
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (state.mode === 'calibrate' && state.draggingCornerIndex !== -1) {
-        const pos = getCanvasCoords(e);
-        state.corners[state.draggingCornerIndex].x = Math.max(0.01, Math.min(0.99, pos.x / CANVAS_W));
-        state.corners[state.draggingCornerIndex].y = Math.max(0.01, Math.min(0.99, pos.y / CANVAS_H));
-        updateHomographyMatrices();
-        recalculateAllShots();
-      }
+      if (!state.showCalibrateOverlay || state.draggingCornerIndex === -1) return;
+      const pos = getCanvasCoords(e);
+      state.corners[state.draggingCornerIndex].x = Math.max(0.01, Math.min(0.99, pos.x / CANVAS_W));
+      state.corners[state.draggingCornerIndex].y = Math.max(0.01, Math.min(0.99, pos.y / CANVAS_H));
+      updateHomographyMatrices();
     });
 
     canvas.addEventListener('pointerup', () => {
       state.draggingCornerIndex = -1;
     });
 
+    // --- PLAYBACK, TIMELINE & EXPORT HELPERS ---
     function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
@@ -1369,247 +1855,208 @@
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms).padStart(2, '0')}`;
     }
 
-    function setWorkflowMode(mode) {
-      state.mode = mode;
-      const btnCal = document.getElementById('modeCalibrateBtn');
-      const btnTrk = document.getElementById('modeTrackBtn');
-      const btnPrv = document.getElementById('modePreviewBtn');
-      const hintPill = document.getElementById('canvasHintPill');
-      const hintText = document.getElementById('canvasHintText');
-
-      [btnCal, btnTrk, btnPrv].forEach(b => {
-        b.className = 'px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition flex items-center gap-2 text-slate-200 hover:text-white';
-      });
-
-      if (mode === 'calibrate') {
-        btnCal.className = 'px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition flex items-center gap-2 bg-cyan-500 text-slate-950';
-        hintPill.classList.remove('hidden');
-        hintText.textContent = 'Kéo 4 điểm tròn Góc 1–4 trùng với 4 góc đường biên ngoài cùng của sân cầu lông';
-        canvas.style.cursor = 'grab';
-      } else if (mode === 'track') {
-        btnTrk.className = 'px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition flex items-center gap-2 bg-cyan-500 text-slate-950';
-        hintPill.classList.remove('hidden');
-        hintText.textContent = 'Click lên vị trí mặt vợt chạm cầu tại thời điểm hiện tại để tự tính tốc độ & vẽ quỹ đạo';
-        canvas.style.cursor = 'crosshair';
-      } else {
-        btnPrv.className = 'px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition flex items-center gap-2 bg-cyan-500 text-slate-950';
-        hintPill.classList.add('hidden');
-        canvas.style.cursor = 'default';
-      }
-    }
-
-    function setActivePlayer(player) {
-      state.activePlayer = player;
-      const btnA = document.getElementById('selectPlayerABtn');
-      const btnB = document.getElementById('selectPlayerBBtn');
-      if (player === 'A') {
-        btnA.className = 'p-2.5 rounded-lg border-2 border-cyan-400 bg-cyan-500/15 text-left transition flex items-center justify-between';
-        btnB.className = 'p-2.5 rounded-lg border border-cyber-border bg-cyber-card hover:border-amber-400/50 text-left transition flex items-center justify-between';
-      } else {
-        btnB.className = 'p-2.5 rounded-lg border-2 border-amber-400 bg-amber-500/15 text-left transition flex items-center justify-between';
-        btnA.className = 'p-2.5 rounded-lg border border-cyber-border bg-cyber-card hover:border-cyan-400/50 text-left transition flex items-center justify-between';
-      }
-    }
-
-    function initShotTypeButtons() {
-      const grid = document.getElementById('shotTypeGrid');
-      grid.innerHTML = '';
-      SHOT_TYPES.forEach(st => {
-        const btn = document.createElement('button');
-        const isSelected = state.activeShotType === st.id;
-        btn.className = `px-3 py-2 rounded-lg border text-left text-[13px] font-semibold flex items-center justify-between transition ${
-          isSelected
-            ? 'border-cyan-400 bg-cyan-500/20 text-white shadow-[0_0_10px_rgba(0,240,255,0.15)]'
-            : 'border-cyber-border bg-cyber-bg text-slate-200 hover:border-slate-600'
-        }`;
-        btn.innerHTML = `
-          <span class="truncate">${st.label}</span>
-          <kbd class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-xs text-slate-300 shrink-0">${st.key}</kbd>
-        `;
-        btn.onclick = () => {
-          state.activeShotType = st.id;
-          initShotTypeButtons();
-        };
-        grid.appendChild(btn);
-      });
-    }
-
-    function renderShotListUI() {
-      const container = document.getElementById('shotListContainer');
-      document.getElementById('shotCountBadge').textContent = state.shots.length;
-
-      if (state.shots.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-8 px-3 text-[13px] leading-relaxed text-slate-400 border border-dashed border-cyber-border rounded-lg">
-            Chưa có điểm chạm cầu nào.<br/>Chọn Bước 2 và click lên sân để bắt đầu!
-          </div>`;
-        return;
-      }
-
-      container.innerHTML = state.shots.map((s, idx) => {
-        const pColor = s.player === 'A' ? 'text-cyan-400 border-cyan-500/35' : 'text-amber-400 border-amber-500/35';
-        const pName = s.player === 'A' ? state.playerAName : state.playerBName;
-        return `
-          <div class="flex items-center justify-between bg-cyber-bg border ${pColor} rounded-lg px-3 py-2 text-[13px] hover:bg-slate-900/90 transition">
-            <button onclick="seekToTime(${s.time})" class="flex items-center gap-2 text-left flex-1 truncate">
-              <span class="font-mono font-bold text-slate-400 tabular-nums">#${idx + 1}</span>
-              <span class="font-mono text-xs text-slate-300 tabular-nums">${s.time.toFixed(2)}s</span>
-              <span class="font-bold ${s.player === 'A' ? 'text-cyan-300' : 'text-amber-300'} truncate">${pName}</span>
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 font-semibold text-[11px] text-white">${s.shotType}</span>
-            </button>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <span class="font-mono font-bold text-emerald-400 tabular-nums">${s.speedKmh} km/h</span>
-              <button onclick="deleteShot(${s.id})" class="text-slate-400 hover:text-red-400 p-0.5 text-sm" title="Xóa nhịp này">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
     function renderTimelineMarkers() {
       const box = document.getElementById('timelineMarkers');
       if (!state.duration) return;
+      const colorMap = {
+        A1: 'bg-cyan-400',
+        A2: 'bg-teal-400',
+        B1: 'bg-amber-400',
+        B2: 'bg-rose-400'
+      };
       box.innerHTML = state.shots.map(s => {
         const pct = Math.min(100, Math.max(0, (s.time / state.duration) * 100));
-        const bg = s.player === 'A' ? 'bg-cyan-400' : 'bg-amber-400';
-        return `<div class="absolute top-0 w-1.5 h-2.5 -ml-0.5 rounded-full ${bg}" style="left: ${pct}%"></div>`;
+        const bg = colorMap[s.player] || 'bg-cyan-400';
+        return `<div class="absolute top-0 w-1.5 h-1.5 -ml-0.5 rounded-full ${bg}" style="left: ${pct}%"></div>`;
       }).join('');
     }
 
-    window.seekToTime = function(t) {
+    function seekToTime(t) {
       const clamped = Math.max(0, Math.min(state.duration, t));
       state.currentTime = clamped;
-      if (state.sourceType === 'video') {
-        videoEl.currentTime = clamped;
-      }
       timelineSlider.value = clamped;
       currentTimeLabel.textContent = formatTime(clamped);
-    };
-
-    window.deleteShot = function(id) {
-      state.shots = state.shots.filter(s => s.id !== id);
-      recalculateAllShots();
-    };
+      if (state.sourceType === 'video' && videoEl.readyState >= 2) {
+        videoEl.currentTime = clamped;
+      }
+      renderFrame();
+    }
 
     function updatePlayButtonUI() {
-      const icon = document.getElementById('playIcon');
-      icon.textContent = state.isPlaying ? '⏸ Tạm dừng' : '▶ Phát';
+      const icon = document.getElementById('playPauseIcon');
+      const text = document.getElementById('playPauseText');
+      if (state.isPlaying) {
+        icon.textContent = '⏸';
+        text.textContent = 'Tạm dừng';
+      } else {
+        icon.textContent = '▶';
+        text.textContent = 'Phát';
+      }
     }
 
     function togglePlayPause() {
+      if (state.isScanning) return;
       state.isPlaying = !state.isPlaying;
       if (state.sourceType === 'video') {
         if (state.isPlaying) {
+          if (videoEl.ended || state.currentTime >= state.duration - 0.05) {
+            seekToTime(0);
+          }
           videoEl.playbackRate = state.playbackRate;
           videoEl.play().catch(() => {});
         } else {
           videoEl.pause();
         }
+      } else if (state.isPlaying && state.currentTime >= state.duration - 0.05) {
+        seekToTime(0);
       }
       updatePlayButtonUI();
     }
 
-    document.getElementById('videoInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
+    // --- VIDEO UPLOAD HANDLER ---
+    document.getElementById('videoUploadInput').onchange = (e) => {
+      const file = e.target.files?.[0];
       if (!file) return;
 
-      if (state.activeVideoUrl) {
-        URL.revokeObjectURL(state.activeVideoUrl);
-      }
-      const url = URL.createObjectURL(file);
-      state.activeVideoUrl = url;
+      if (state.activeVideoUrl) URL.revokeObjectURL(state.activeVideoUrl);
+      state.activeVideoUrl = URL.createObjectURL(file);
       state.sourceType = 'video';
       state.isPlaying = false;
       updatePlayButtonUI();
 
-      videoEl.onerror = () => {
-        showToast('Trình duyệt không đọc được định dạng/codec video này. Hãy thử chuyển sang MP4 (H.264).', 'warn');
-      };
-
+      videoEl.src = state.activeVideoUrl;
       videoEl.onloadedmetadata = () => {
-        state.duration = videoEl.duration || 15;
-        state.currentTime = 0;
-        state.rallyStartTime = 0;
+        state.duration = videoEl.duration || 10;
         timelineSlider.max = state.duration;
         durationLabel.textContent = formatTime(state.duration);
-        document.getElementById('modeBadgeLabel').textContent = `FILE: ${file.name.slice(0, 24)}`;
-        setWorkflowMode('calibrate');
-        renderFrame();
-        showToast('Đã tải video! Hãy kéo 4 góc sân ở Bước 1 trước khi chấm điểm.', 'success');
+        runAutoVideoVisionPipeline(videoEl);
       };
+    };
 
-      videoEl.src = url;
-      videoEl.load();
-      e.target.value = '';
-    });
-
+    // --- VIDEO EXPORT (WEBM MEDIARECORDER) ---
     let mediaRecorder = null;
     let recordedChunks = [];
 
-    document.getElementById('btnExportVideo').addEventListener('click', () => {
-      if (state.isExporting) return;
-
+    function startVideoExport() {
+      if (state.isScanning || state.isExporting) return;
       if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-        showToast('Trình duyệt của bạn chưa hỗ trợ xuất trực tiếp Canvas Video.', 'warn');
+        showToast('Trình duyệt không hỗ trợ xuất video trực tiếp.', 'warn');
         return;
       }
 
-      state.isExporting = true;
-      setWorkflowMode('preview');
-      document.getElementById('exportBtnText').textContent = 'Đang ghi hình HUD...';
-      showToast('Đang chạy từ đầu để ghi xuất video HUD (1.0x)...', 'info');
+      try {
+        recordedChunks = [];
+        const stream = canvas.captureStream(30);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
 
-      recordedChunks = [];
-      const stream = canvas.captureStream(60);
-      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-        ? 'video/webm;codecs=vp9'
-        : 'video/webm';
+        mediaRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6_000_000 });
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `badminton_var_${state.isDoubles ? 'doubles_4p' : 'singles_2p'}_${Date.now()}.webm`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showToast('Đã xuất xong Video VAR (.webm)!', 'success');
+        };
 
-      mediaRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6_000_000 });
-      mediaRecorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
-      };
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunks, { type: 'video/webm' });
-        const downloadUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = downloadUrl;
-        a.download = `badminton_var_hud_${Date.now()}.webm`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        state.isExporting = true;
+        document.getElementById('recordingBadge').classList.remove('hidden');
+        document.getElementById('exportBtnText').textContent = 'Đang ghi hình...';
+
+        seekToTime(0);
+        state.playbackRate = 1.0;
+        document.getElementById('playbackRateSelect').value = '1';
+        mediaRecorder.start();
+
+        state.isPlaying = true;
+        updatePlayButtonUI();
+        if (state.sourceType === 'video') {
+          videoEl.playbackRate = 1.0;
+          videoEl.play().catch(() => {});
+        }
+      } catch (err) {
         state.isExporting = false;
-        document.getElementById('exportBtnText').textContent = 'Xuất Video HUD (.webm)';
-        showToast('Xuất video thành công! File .webm đã được tải xuống.', 'success');
-      };
-
-      state.playbackRate = 1.0;
-      document.getElementById('playbackRateSelect').value = '1';
-      seekToTime(0);
-
-      mediaRecorder.start();
-      state.isPlaying = true;
-      updatePlayButtonUI();
-      if (state.sourceType === 'video') {
-        videoEl.playbackRate = 1.0;
-        videoEl.play().catch(() => {});
+        document.getElementById('recordingBadge').classList.add('hidden');
+        document.getElementById('exportBtnText').textContent = 'Xuất Video VAR';
+        showToast('Không thể khởi tạo bộ ghi video.', 'warn');
       }
-    });
+    }
 
     function finishVideoExport() {
+      if (!state.isExporting) return;
+      state.isExporting = false;
+      document.getElementById('recordingBadge').classList.add('hidden');
+      document.getElementById('exportBtnText').textContent = 'Xuất Video VAR';
       if (mediaRecorder && mediaRecorder.state !== 'inactive') {
         mediaRecorder.stop();
       }
     }
 
-    document.getElementById('closeGuideBtn').onclick = () => {
-      document.getElementById('guideBanner').classList.add('hidden');
+    document.getElementById('btnExportVideo').onclick = () => {
+      if (state.isExporting) finishVideoExport();
+      else startVideoExport();
     };
-    document.getElementById('btnDemoMode').onclick = loadBuiltInDemo;
-    document.getElementById('modeCalibrateBtn').onclick = () => setWorkflowMode('calibrate');
-    document.getElementById('modeTrackBtn').onclick = () => setWorkflowMode('track');
-    document.getElementById('modePreviewBtn').onclick = () => setWorkflowMode('preview');
+
+    // --- POPOVER & FORM CONTROLS ---
+    const popover = document.getElementById('hudSettingsPopover');
+    document.getElementById('btnHudSettings').onclick = (e) => {
+      e.stopPropagation();
+      popover.classList.toggle('hidden');
+    };
+    document.getElementById('closePopoverBtn').onclick = () => popover.classList.add('hidden');
+    document.addEventListener('click', (e) => {
+      if (!popover.contains(e.target) && e.target.id !== 'btnHudSettings') {
+        popover.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('hudTitleInput').oninput = (e) => { state.hudTitle = e.target.value; };
+    document.getElementById('playerA1NameInput').oninput = (e) => { state.playerNames.A1 = e.target.value || 'PLAYER 1'; };
+    document.getElementById('playerA2NameInput').oninput = (e) => { state.playerNames.A2 = e.target.value || 'PLAYER 2'; };
+    document.getElementById('playerB1NameInput').oninput = (e) => { state.playerNames.B1 = e.target.value || 'PLAYER 3'; };
+    document.getElementById('playerB2NameInput').oninput = (e) => { state.playerNames.B2 = e.target.value || 'PLAYER 4'; };
+
+    document.getElementById('toggleTacticalLinks').onchange = (e) => {
+      state.showTacticalLinks = e.target.checked;
+    };
+    document.getElementById('toggleCalibrateOverlay').onchange = (e) => {
+      state.showCalibrateOverlay = e.target.checked;
+      canvas.style.cursor = state.showCalibrateOverlay ? 'grab' : 'default';
+    };
+
+    document.querySelectorAll('.format-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.requestedFormat = btn.dataset.format;
+        if (state.sourceType === 'demo') {
+          if (state.requestedFormat === 'doubles' && !state.demoScenario.startsWith('doubles')) {
+            document.getElementById('demoScenarioSelect').value = 'doubles_smash';
+            loadDemoScenario('doubles_smash');
+          } else if (state.requestedFormat === 'singles' && state.demoScenario.startsWith('doubles')) {
+            document.getElementById('demoScenarioSelect').value = 'smash_rally';
+            loadDemoScenario('smash_rally');
+          } else {
+            loadDemoScenario(state.demoScenario);
+          }
+        } else if (videoEl.readyState >= 2) {
+          runAutoVideoVisionPipeline(videoEl);
+        } else {
+          updateFormatUI();
+        }
+      };
+    });
+
+    document.getElementById('demoScenarioSelect').onchange = (e) => {
+      loadDemoScenario(e.target.value);
+    };
 
     document.getElementById('btnPlayPause').onclick = togglePlayPause;
     document.getElementById('btnStepBack').onclick = () => {
@@ -1637,101 +2084,8 @@
       seekToTime(parseFloat(e.target.value));
     };
 
-    document.getElementById('btnResetRallyTime').onclick = () => {
-      state.rallyStartTime = state.currentTime;
-      showToast(`Đã đặt mốc 0.00s Rally tại ${state.currentTime.toFixed(2)}s`, 'info');
-    };
-
-    document.getElementById('selectPlayerABtn').onclick = () => setActivePlayer('A');
-    document.getElementById('selectPlayerBBtn').onclick = () => setActivePlayer('B');
-
-    document.getElementById('hudTitleInput').oninput = (e) => { state.hudTitle = e.target.value; };
-    document.getElementById('playerANameInput').oninput = (e) => {
-      state.playerAName = e.target.value || 'PLAYER 1';
-      document.getElementById('btnPlayerAName').textContent = state.playerAName;
-      renderShotListUI();
-    };
-    document.getElementById('playerBNameInput').oninput = (e) => {
-      state.playerBName = e.target.value || 'PLAYER 2';
-      document.getElementById('btnPlayerBName').textContent = state.playerBName;
-      renderShotListUI();
-    };
-
-    document.getElementById('toggleTopStats').onchange = (e) => { state.showTopStats = e.target.checked; };
-    document.getElementById('toggleTacticalMap').onchange = (e) => { state.showTacticalMap = e.target.checked; };
-    document.getElementById('togglePlayerHUD').onchange = (e) => { state.showPlayerHUD = e.target.checked; };
-    document.getElementById('toggleTrajectory').onchange = (e) => { state.showTrajectory = e.target.checked; };
-
-    document.getElementById('btnUndoShot').onclick = () => {
-      if (state.shots.length > 0) {
-        state.shots.pop();
-        recalculateAllShots();
-        showToast('Đã hoàn tác cú đánh gần nhất.', 'info');
-      }
-    };
-
-    document.getElementById('btnClearShots').onclick = () => {
-      state.shots = [];
-      recalculateAllShots();
-      showToast('Đã xóa toàn bộ nhịp cầu.', 'warn');
-    };
-
-    document.getElementById('btnExportJson').onclick = () => {
-      const payload = {
-        hudTitle: state.hudTitle,
-        playerAName: state.playerAName,
-        playerBName: state.playerBName,
-        rallyStartTime: state.rallyStartTime,
-        corners: state.corners,
-        shots: state.shots
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `badminton_telemetry_${Date.now()}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Đã lưu file cấu hình & dữ liệu trận đấu (.JSON).', 'success');
-    };
-
-    document.getElementById('jsonInput').onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const data = JSON.parse(ev.target.result);
-          if (data.corners) state.corners = data.corners;
-          if (data.shots) state.shots = data.shots;
-          if (data.hudTitle) {
-            state.hudTitle = data.hudTitle;
-            document.getElementById('hudTitleInput').value = data.hudTitle;
-          }
-          if (data.playerAName) {
-            state.playerAName = data.playerAName;
-            document.getElementById('playerANameInput').value = data.playerAName;
-            document.getElementById('btnPlayerAName').textContent = data.playerAName;
-          }
-          if (data.playerBName) {
-            state.playerBName = data.playerBName;
-            document.getElementById('playerBNameInput').value = data.playerBName;
-            document.getElementById('btnPlayerBName').textContent = data.playerBName;
-          }
-          if (typeof data.rallyStartTime === 'number') state.rallyStartTime = data.rallyStartTime;
-          updateHomographyMatrices();
-          recalculateAllShots();
-          showToast('Đã nạp dữ liệu telemetry thành công!', 'success');
-        } catch (err) {
-          showToast('File JSON không hợp lệ.', 'warn');
-        }
-      };
-      reader.readAsText(file);
-    };
-
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-
       if (e.code === 'Space') {
         e.preventDefault();
         togglePlayPause();
@@ -1741,18 +2095,11 @@
       } else if (e.code === 'ArrowRight') {
         e.preventDefault();
         seekToTime(state.currentTime + 1 / 30);
-      } else if (['1', '2', '3', '4', '5', '6'].includes(e.key)) {
-        const idx = parseInt(e.key, 10) - 1;
-        if (SHOT_TYPES[idx]) {
-          state.activeShotType = SHOT_TYPES[idx].id;
-          initShotTypeButtons();
-        }
       }
     });
 
     window.onload = () => {
-      initShotTypeButtons();
-      loadBuiltInDemo();
+      loadDemoScenario('doubles_smash');
       requestAnimationFrame(mainLoop);
     };
   </script>
